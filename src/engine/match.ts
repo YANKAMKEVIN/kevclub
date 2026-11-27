@@ -148,7 +148,7 @@ export class MatchSim {
     const ment = att.input.tactics.mentalite === 'offensive' ? 1.12 : att.input.tactics.mentalite === 'defensive' ? 0.85 : 1;
     const pChance = clamp(0.13 * Math.pow(ratio, 1.6) * ment, 0.02, 0.45);
     if (this.rng.chance(pChance)) this.chance(side, att, def, m);
-    else if (this.rng.chance(0.06)) this.push(m, 'occasion', side, phrase(this.rng, 'occasion', { c: att.input.nom }));
+    else if (this.rng.chance(0.12)) this.push(m, 'occasion', side, phrase(this.rng, 'occasion', { c: att.input.nom }));
 
     this.discipline(m);
     this.injuries(m);

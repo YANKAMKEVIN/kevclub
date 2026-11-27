@@ -48,7 +48,7 @@ export function matchScreen(): HTMLElement {
   const doneBtn = h('button', { class: 'btn btn--primary btn--xl hidden', 'data-testid': 'terminer', onclick: () => leave() }, 'Résultats de la journée ▸');
 
   const pushEvent = (e: MatchEvent): void => {
-    if (e.type === 'occasion' && feed.children.length > 0 && Math.random() < 0.3) return;
+    
     const mine = e.side === me && e.type !== 'mi-temps' && e.type !== 'fin' && e.type !== 'coup-envoi';
     feed.prepend(h('li', { class: `ev ev--${e.type}${mine ? ' ev--mine' : ''}` }, h('b', null, `${e.minute}'`), h('span', { class: 'ev__icon' }, ICONS[e.type] ?? '•'), h('span', null, e.texte)));
     while (feed.children.length > 40) feed.lastElementChild?.remove();
