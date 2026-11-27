@@ -147,3 +147,32 @@ function sumPresent(lineup: (Player | null)[], slots: FormationSlot[], pos: Posi
 
 export const strengthIndex = (s: TeamStrength): number =>
   Math.round(s.attaque * 0.3 + s.milieu * 0.3 + s.defense * 0.3 + s.gardien * 0.1);
+
+/**
+ * Échange deux joueurs entre titulaires, banc et réserve.
+ * Un joueur absent des deux listes est en réserve.
+ */
+export function swapPlayers(t: Pick<Tactics, 'titulaires' | 'remplacants'>, a: number, b: number): void {
+  if (a === b) return;
+  const where = (id: number): ['titulaires' | 'remplacants', number] | null => {
+    const ti = t.titulaires.indexOf(id);
+    if (ti >= 0) return ['titulaires', ti];
+    const bi = t.remplacants.indexOf(id);
+    if (bi >= 0) return ['remplacants', bi];
+    return null;
+  };
+  const wa = where(a);
+  const wb = where(b);
+  if (wa && wb) {
+    t[wa[0]][wa[1]] = b;
+    t[wb[0]][wb[1]] = a;
+  } else if (wa) t[wa[0]][wa[1]] = b;
+  else if (wb) t[wb[0]][wb[1]] = a;
+}
+
+/** Ajoute un joueur de la réserve sur le banc (7 places), ou l'en retire. */
+export function toggleBench(t: Pick<Tactics, 'titulaires' | 'remplacants'>, id: number): void {
+  const i = t.remplacants.indexOf(id);
+  if (i >= 0) t.remplacants.splice(i, 1);
+  else if (!t.titulaires.includes(id) && t.remplacants.length < 7) t.remplacants.push(id);
+}

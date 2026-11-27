@@ -90,3 +90,47 @@ describe('moteur de match', () => {
     expect(squadOf(s, 5).length).toBeGreaterThan(20);
   });
 });
+import { autoLineup, FORMATION_IDS, FORMATIONS, swapPlayers, teamStrength, toggleBench } from '../src/engine/tactics';
+
+describe('tactique', () => {
+  it('autoLineup remplit 11 postes avec un gardien en premier et 7 remplaçants distincts', () => {
+    const s = fresh(1);
+    for (const f of FORMATION_IDS) {
+      const l = autoLineup(squadOf(s, s.clubId), f);
+      expect(l.titulaires.length).toBe(11);
+      expect(FORMATIONS[f].length).toBe(11);
+      const gk = squadOf(s, s.clubId).find((p) => p.id === l.titulaires[0])!;
+      expect(gk.position).toBe('GB');
+      expect(new Set([...l.titulaires, ...l.remplacants]).size).toBe(18);
+    }
+  });
+  it('autoLineup écarte blessés et suspendus', () => {
+    const s = fresh(1);
+    const sq = squadOf(s, s.clubId);
+    const best = autoLineup(sq, '4-4-2').titulaires;
+    const hurt = sq.find((p) => p.id === best[3])!;
+    hurt.blessure = 3;
+    expect(autoLineup(sq, '4-4-2').titulaires).not.toContain(hurt.id);
+  });
+  it('swapPlayers échange titulaire/banc et titulaire/réserve', () => {
+    const t = { titulaires: [1, 2, 3], remplacants: [4, 5] };
+    swapPlayers(t, 2, 5);
+    expect(t).toEqual({ titulaires: [1, 5, 3], remplacants: [4, 2] });
+    swapPlayers(t, 1, 99);
+    expect(t.titulaires[0]).toBe(99);
+    toggleBench(t, 1);
+    expect(t.remplacants).toContain(1);
+    toggleBench(t, 1);
+    expect(t.remplacants).not.toContain(1);
+  });
+  it('un joueur manquant affaiblit son équipe', () => {
+    const s = fresh(1);
+    const sq = squadOf(s, s.clubId);
+    const l = autoLineup(sq, '4-3-3');
+    const players = l.titulaires.map((id) => sq.find((p) => p.id === id)!);
+    const t = { formation: '4-3-3' as const, mentalite: 'equilibree' as const, pressing: 'moyen' as const };
+    const full = teamStrength(players, t);
+    const ten = teamStrength(players.map((p, i) => (i === 10 ? null : p)), t);
+    expect(ten.attaque).toBeLessThan(full.attaque);
+  });
+});
