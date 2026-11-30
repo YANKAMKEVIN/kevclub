@@ -11,6 +11,21 @@ Jeu de gestion de club de football **original**, jouable sur téléphone et ordi
 - **Club** : finances détaillées (billetterie, TV, sponsors, salaires), programme d'entraînement, centre de formation, palmarès.
 - **Carrière** : saisons enchaînées, objectifs du conseil, limogeage possible.
 
+## Appli Android
+
+L'APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevclub/releases/latest/download/kevclub.apk> (l'ouvrir, puis autoriser l'installation).
+
+- Plein écran, écran toujours allumé, icône et écran de démarrage tirés des peintures du jeu (la coupe levée).
+- Bouton retour :
+  - il referme d'abord la fiche ouverte (joueur, consignes, changements, résultats) ;
+  - en plein match, il met en pause, puis reprend ; match terminé, il passe aux résultats de la journée ;
+  - dans le jeu, chaque onglet ramène au bureau, le bureau et la création de carrière au titre (carrière sauvegardée) ;
+  - au titre, il quitte l'appli.
+- Quand l'appli passe derrière, le match se met en pause, le son se coupe et la carrière est sauvegardée.
+- Tout est embarqué, polices comprises : l'appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l'APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : carrière signée, onglets, match en direct, bouton retour, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Technique
 - TypeScript strict + Vite, sans framework (léger sur mobile : ~35 Ko gzip de JS).
 - Moteur pur et déterministe (`src/engine`), séparé de l'interface (`src/ui`). Aucun fichier de plus de 450 lignes (règle ESLint).

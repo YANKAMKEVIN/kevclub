@@ -1,3 +1,11 @@
+// Polices embarquées (l'appli Android marche hors ligne).
+import '@fontsource/anton/400.css';
+import '@fontsource/barlow-condensed/500.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
 import './ui/styles.css';
 import { setSound } from './ui/audio';
 import { clear } from './ui/dom';
@@ -6,6 +14,7 @@ import { matchScreen } from './ui/screens/match';
 import { shell } from './ui/screens/shell';
 import { newCareerScreen, titleScreen } from './ui/screens/title';
 import { store } from './ui/store';
+import { initNatif } from './native/natif';
 
 const root = document.getElementById('app') as HTMLElement;
 let lastScreen = '';
@@ -31,3 +40,5 @@ render();
 
 // accès lecture seule pour le parcours automatisé
 (window as unknown as { __kevclub: typeof store }).__kevclub = store;
+
+initNatif();

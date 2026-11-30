@@ -6,6 +6,13 @@ export function setSound(on: boolean): void {
   enabled = on;
 }
 
+/** Appli en arrière-plan : le son est suspendu, puis repris au retour. */
+export function suspendSound(on: boolean): void {
+  if (!ctx) return;
+  if (on) void ctx.suspend();
+  else void ctx.resume();
+}
+
 function ac(): AudioContext | null {
   if (!enabled) return null;
   try {
