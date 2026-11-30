@@ -17,7 +17,7 @@ export function jsRefs(js) {
   return [...js.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"]+)['"]/g)].map(m => m[1]);
 }
 const external = (/** @type {string} */ r) => /^(?:https?:)?\/\//i.test(r);
-const ignorable = (/** @type {string} */ r) => /^(?:data:|blob:|#|mailto:|javascript:)/i.test(r);
+const ignorable = (/** @type {string} */ r) => /^(?:data:|blob:|#|%23|mailto:|javascript:)/i.test(r);
 
 /** @param {string} dir @returns {string[]} */
 function walk(dir) {
