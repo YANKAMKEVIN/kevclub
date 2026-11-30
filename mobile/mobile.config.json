@@ -1,0 +1,8 @@
+{
+  "$comment": "Kit mobile : source de l'icône = la peinture du trophée du jeu (public/art/trophee.webp), recadrée sur la coupe levée. appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "public/art/trophee.webp",
+    "backgroundCrop": { "left": 500, "top": 0, "width": 620, "height": 620 },
+    "color": "#0f2a1f"
+  }
+}

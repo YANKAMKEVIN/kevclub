@@ -20,6 +20,11 @@ export function openSheet(title: string, body: HTMLElement | ((close: () => void
   return close;
 }
 
+/** Une fiche est-elle ouverte ? */
+export function sheetOpen(): boolean {
+  return !!modalRoot;
+}
+
 export function closeSheet(): void {
   modalRoot?.remove();
   modalRoot = null;

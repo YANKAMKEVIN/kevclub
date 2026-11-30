@@ -19,6 +19,13 @@ const ICONS: Partial<Record<MatchEvent['type'], string>> = {
 
 let stopLoop: (() => void) | null = null;
 
+/** Commandes du match en direct, pour le bouton retour du téléphone (voir native/retour.ts). */
+export const matchCtl = {
+  etat: (): 'cours' | 'pause' | 'fini' => 'fini',
+  basculer: (): void => {},
+  terminer: (): void => {},
+};
+
 export function matchScreen(): HTMLElement {
   stopLoop?.();
   const g = store.game as GameState;
@@ -42,7 +49,11 @@ export function matchScreen(): HTMLElement {
   const feed = h('ol', { class: 'feed', 'data-testid': 'commentaires' });
   const canvas = h('canvas', { class: 'pitch-canvas', 'aria-label': 'Terrain en direct' });
   const banner = h('div', { class: 'goal-banner', 'aria-live': 'polite' });
-  const pauseBtn = h('button', { class: 'ctrl', 'aria-label': 'Pause', onclick: () => { paused = !paused; pauseBtn.textContent = paused ? '▶' : '⏸'; } }, '⏸');
+  const togglePause = (): void => {
+    paused = !paused;
+    pauseBtn.textContent = paused ? '▶' : '⏸';
+  };
+  const pauseBtn = h('button', { class: 'ctrl', 'aria-label': 'Pause', 'data-testid': 'pause-match', onclick: () => togglePause() }, '⏸');
   const speedBtn = h('button', { class: 'ctrl', 'data-testid': 'vitesse', onclick: () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; speedBtn.textContent = `×${speed}`; } }, `×${speed}`);
   const endBtn = h('button', { class: 'ctrl ctrl--wide', 'data-testid': 'fin-match', onclick: () => finishNow() }, 'Fin ⏭');
   const doneBtn = h('button', { class: 'btn btn--primary btn--xl hidden', 'data-testid': 'terminer', onclick: () => leave() }, 'Résultats de la journée ▸');
@@ -96,6 +107,14 @@ export function matchScreen(): HTMLElement {
     store.commit((s) => { playSlot(s, sim); });
     store.go('jeu', 'bureau');
     showDayResults(g, slot);
+  };
+
+  matchCtl.etat = () => (sim.finished ? 'fini' : paused ? 'pause' : 'cours');
+  matchCtl.basculer = () => {
+    if (!sim.finished) togglePause();
+  };
+  matchCtl.terminer = () => {
+    if (sim.finished) leave();
   };
 
   const renderer = new PitchRenderer(canvas, sim, kitColors(home.couleurs, away.couleurs));

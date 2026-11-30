@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevclub",
+  "appName": "KEVCLUB",
+  "webDir": "dist",
+  "backgroundColor": "#0f2a1f",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#0f2a1f",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}
