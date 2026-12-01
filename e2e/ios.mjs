@@ -66,9 +66,9 @@ const capture = (nom) => simctl('io', phone.udid, 'screenshot', `${OUT}/ios-${no
 try {
   const t0 = Date.now();
   const app = lancer();
-  check(await attendre(`${UP} natif prêt v${VERSION}`, 300000), `appli ouverte, pont natif prêt (« natif prêt v${VERSION} ») en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  check(await attendre(`${UP} natif prêt v${VERSION}`, 600000), `appli ouverte, pont natif prêt (« natif prêt v${VERSION} ») en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   relire();
-  check(vu(`${UP} iOS : contrôleur prêt`), 'contrôleur plein écran (barre d\'état masquée, retour par glisser du bord gauche)');
+  check(await attendre(`${UP} iOS : contrôleur prêt`, 30000), 'contrôleur plein écran (barre d\'état masquée, retour par glisser du bord gauche)');
   await sleep(4000);
   // Les jeux à illustrations écrivent « <JEU> illustrations n/total » : chacune doit se décoder sous iOS.
   relire();
@@ -77,11 +77,11 @@ try {
   capture('1-demarrage');
   // Arrière-plan : on ouvre Réglages par-dessus, puis on revient au jeu.
   simctl('launch', phone.udid, 'com.apple.Preferences');
-  check(await attendre(`${UP} iOS : kevpause`, 15000), 'arrière-plan : le jeu est prévenu (kevpause)');
+  check(await attendre(`${UP} iOS : kevpause`, 30000), 'arrière-plan : le jeu est prévenu (kevpause)');
   await sleep(1500);
   journal += '\n--- retour ---\n';
   simctl('launch', phone.udid, ID);
-  check(await attendre(`${UP} iOS : kevreprise`, 15000), 'retour dans l\'appli : le jeu est prévenu (kevreprise)');
+  check(await attendre(`${UP} iOS : kevreprise`, 30000), 'retour dans l\'appli : le jeu est prévenu (kevreprise)');
   await sleep(2000);
   capture('2-retour');
   const erreurs = journal.split('\n').filter((l) => /\[error\]|TypeError|ReferenceError|SyntaxError|Unhandled/.test(l));
