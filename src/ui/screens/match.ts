@@ -7,6 +7,7 @@ import { MENTALITES, PRESSINGS } from '../../engine/tactics';
 import { roar, whistle } from '../audio';
 import { crest } from '../components/crest';
 import { closeSheet, openSheet, toast } from '../components/overlay';
+import { afficheMatch, carteVerdict, verdictDuDirect } from '../components/verdict';
 import { bar, posTag, segmented } from '../components/widgets';
 import { h } from '../dom';
 import { store } from '../store';
@@ -91,8 +92,15 @@ export function matchScreen(): HTMLElement {
     endBtn.classList.add('hidden');
     pauseBtn.classList.add('hidden');
     speedBtn.classList.add('hidden');
-    doneBtn.classList.remove('hidden');
+    controls.classList.add('hidden');
     refreshHud();
+    if (doneBtn.classList.contains('hidden')) {
+      doneBtn.classList.remove('hidden');
+      // le verdict arrive en file ; le bouton pour continuer entre en dernier, mais reste touchable tout de suite
+      const ancre = document.createComment('verdict');
+      doneBtn.replaceWith(ancre);
+      ancre.replaceWith(carteVerdict(verdictDuDirect(g, f, sim), afficheMatch(f), doneBtn));
+    }
   };
 
   const finishNow = (): void => {
@@ -108,6 +116,11 @@ export function matchScreen(): HTMLElement {
     store.go('jeu', 'bureau');
     showDayResults(g, slot);
   };
+
+  const controls = h('div', { class: 'controls' }, pauseBtn, speedBtn,
+    h('button', { class: 'ctrl ctrl--wide', 'data-testid': 'consignes', onclick: () => instructions(sim, me) }, 'Consignes'),
+    h('button', { class: 'ctrl ctrl--wide', 'data-testid': 'changements', onclick: () => { paused = true; pauseBtn.textContent = '▶'; subs(sim, me, () => { paused = false; pauseBtn.textContent = '⏸'; }); } }, 'Changements'),
+    endBtn);
 
   matchCtl.etat = () => (sim.finished ? 'fini' : paused ? 'pause' : 'cours');
   matchCtl.basculer = () => {
@@ -161,10 +174,7 @@ export function matchScreen(): HTMLElement {
     ),
     h('div', { class: 'pitch-wrap' }, canvas, banner),
     stats,
-    h('div', { class: 'controls' }, pauseBtn, speedBtn,
-      h('button', { class: 'ctrl ctrl--wide', 'data-testid': 'consignes', onclick: () => instructions(sim, me) }, 'Consignes'),
-      h('button', { class: 'ctrl ctrl--wide', 'data-testid': 'changements', onclick: () => { paused = true; pauseBtn.textContent = '▶'; subs(sim, me, () => { paused = false; pauseBtn.textContent = '⏸'; }); } }, 'Changements'),
-      endBtn),
+    controls,
     doneBtn,
     feed,
   );

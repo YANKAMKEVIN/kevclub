@@ -45,7 +45,7 @@ export function tacticsScreen(): HTMLElement {
       },
       h('span', { class: `token__shirt ${ratingClass(r)}`, style: `--c1:${club.couleurs[0]};--c2:${club.couleurs[1]}` }, p ? String(p.numero) : '?'),
       h('span', { class: 'token__name' }, p ? shortName(p) : slot.pos),
-      h('span', { class: 'token__pos' }, `${slot.pos} ${r || ''}`),
+      h('span', { class: 'token__pos', title: off ? 'Hors de son poste' : undefined }, `${off ? '≠ ' : ''}${slot.pos} ${r || ''}`),
       );
     }),
   );

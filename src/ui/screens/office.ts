@@ -1,14 +1,14 @@
-import type { Fixture, GameState } from '../../core/types';
+import type { GameState } from '../../core/types';
 import { CUP_NAME, DIVISION_NAMES } from '../../data/clubs';
 import { endSeason, seasonReview, tableFor } from '../../engine/endseason';
 import { formatMoney } from '../../engine/finance';
-import { CUP_ROUNDS } from '../../engine/fixtures';
 import { clubById, teamRating, userClub } from '../../engine/game';
 import { fullName } from '../../engine/players';
 import { currentSlot, playSlot, prepareSlot, startSeason, userFixture } from '../../engine/season';
 import { rankOf } from '../../engine/table';
 import { crest } from '../components/crest';
 import { openSheet } from '../components/overlay';
+import { afficheMatch, carteVerdict, verdictDuResultat } from '../components/verdict';
 import { bar, formPills, hero } from '../components/widgets';
 import { h } from '../dom';
 import { store } from '../store';
@@ -31,13 +31,8 @@ function preseasonCard(g: GameState): HTMLElement {
     h('p', { class: 'kicker' }, `Saison ${g.saison} · préparation`),
     h('h2', { class: 'card__title' }, g.objective.libelle),
     h('p', null, 'Le mercato d\'été est ouvert : renforce l\'effectif, règle ta tactique, choisis le programme d\'entraînement. Quand tout est prêt, lance la saison.'),
-    h('button', { class: 'btn btn--primary btn--xl', 'data-testid': 'lancer-saison', onclick: () => store.commit((s) => startSeason(s)) }, 'Lancer la saison ▸'),
+    h('button', { class: 'btn btn--primary btn--xl', 'data-testid': 'lancer-saison', 'data-guide': 'lancer-saison', onclick: () => store.commit((s) => startSeason(s)) }, 'Lancer la saison ▸'),
   );
-}
-
-function competitionLabel(g: GameState, f: Fixture): string {
-  if (f.competition === 'coupe') return `${CUP_NAME} · ${CUP_ROUNDS[f.round - 1]}`;
-  return `${DIVISION_NAMES[f.competition === 'ligue1' ? 1 : 2]} · Journée ${f.round}`;
 }
 
 function nextMatchCard(g: GameState): HTMLElement {
@@ -59,7 +54,7 @@ function nextMatchCard(g: GameState): HTMLElement {
   const mine = teamRating(g, g.clubId);
   const theirs = teamRating(g, opp.id);
   return h('section', { class: 'card card--match', 'data-testid': 'prochain-match' },
-    h('p', { class: 'kicker' }, competitionLabel(g, f)),
+    h('p', { class: 'kicker' }, afficheMatch(f)),
     h('div', { class: 'versus' },
       h('div', { class: 'versus__team' }, crest(home, 64), h('strong', null, home.nom)),
       h('div', { class: 'versus__mid' }, h('span', { class: 'versus__vs' }, 'VS'), h('small', null, home.stade)),
@@ -70,7 +65,7 @@ function nextMatchCard(g: GameState): HTMLElement {
     ),
     oppRow ? h('p', { class: 'muted center' }, `Forme de ${opp.court} : `, formPills(oppRow.forme)) : null,
     h('div', { class: 'row' },
-      h('button', { class: 'btn btn--primary btn--grow', 'data-testid': 'jouer-direct', onclick: () => store.go('match') }, '▶ Jouer en direct'),
+      h('button', { class: 'btn btn--primary btn--grow', 'data-testid': 'jouer-direct', 'data-guide': 'jouer-direct', onclick: () => { store.terminerGuide(); store.go('match'); } }, '▶ Jouer en direct'),
       h('button', { class: 'btn btn--ghost', 'data-testid': 'resultat-rapide', onclick: () => quickPlay() }, 'Résultat'),
     ),
   );
@@ -81,6 +76,7 @@ export function quickPlay(): void {
   const g = store.game;
   if (!g) return;
   const slot = g.slot;
+  store.terminerGuide();
   store.commit((s) => { playSlot(s); });
   showDayResults(g, slot);
 }
@@ -89,7 +85,10 @@ export function showDayResults(g: GameState, slot: number): void {
   const fixtures = g.fixtures.filter((f) => f.slot === slot && f.result);
   const label = g.calendar[slot]?.label ?? '';
   const mineFirst = [...fixtures].sort((a, b) => Number(b.home === g.clubId || b.away === g.clubId) - Number(a.home === g.clubId || a.away === g.clubId));
+  const mien = fixtures.find((f) => f.home === g.clubId || f.away === g.clubId);
+  const v = mien ? verdictDuResultat(g, mien) : null;
   openSheet(`Résultats · ${label}`, h('div', { class: 'results', 'data-testid': 'resultats-journee' },
+    v && mien ? carteVerdict(v, afficheMatch(mien)) : null,
     ...mineFirst.map((f) => {
       const home = clubById(g, f.home);
       const away = clubById(g, f.away);
