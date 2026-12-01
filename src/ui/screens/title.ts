@@ -2,8 +2,10 @@ import type { ClubDef } from '../../core/types';
 import { CLUB_DEFS, DIVISION_NAMES, CLUBS_PER_DIVISION } from '../../data/clubs';
 import { formatMoney } from '../../engine/finance';
 import { newGame, startingBudget } from '../../engine/game';
+import { clubConseille } from '../../engine/guide';
 import { deserialize } from '../../save/save';
 import { crest } from '../components/crest';
+import { poserGuide } from '../components/guide';
 import { toast } from '../components/overlay';
 import { h } from '../dom';
 import { store } from '../store';
@@ -18,6 +20,7 @@ export function titleScreen(): HTMLElement {
       try {
         store.game = deserialize(text);
         store.persist();
+        store.terminerGuide();
         store.go('jeu', 'bureau');
         toast('Partie importée.', 'bon');
       } catch (e) {
@@ -25,6 +28,18 @@ export function titleScreen(): HTMLElement {
       }
     });
   });
+  const reprendre = (): void => {
+    if (!saved) return;
+    store.game = saved.state;
+    if (saved.fromBackup) toast('Sauvegarde principale abîmée : copie de secours chargée.');
+    store.go('jeu', 'bureau');
+  };
+  // Un seul gros bouton, sous le pouce : « Continuer » s'il y a une carrière, sinon « Jouer ».
+  const principal = saved
+    ? h('button', { class: 'btn btn--primary btn--xl title__go', 'data-testid': 'continuer', onclick: reprendre },
+      'Continuer', h('small', null, `${saved.state.manager} · Saison ${saved.state.saison}`))
+    : h('button', { class: 'btn btn--primary btn--xl title__go', 'data-testid': 'nouvelle-carriere', onclick: () => store.go('nouvelle') },
+      'Jouer', h('small', null, 'Choisis ton club'));
   return h('main', { class: 'title' },
     h('div', { class: 'title__art', style: 'background-image:url(art/titre.webp), var(--fallback)' }),
     h('div', { class: 'title__shade' }),
@@ -32,15 +47,12 @@ export function titleScreen(): HTMLElement {
       h('p', { class: 'title__kicker' }, 'Manager de football'),
       h('h1', { class: 'logo' }, h('span', null, 'KEV'), 'CLUB'),
       h('p', { class: 'title__tag' }, 'Vingt-quatre clubs. Deux ligues. Une coupe. Un seul banc : le tien.'),
-      h('div', { class: 'title__actions' },
-        saved
-          ? h('button', { class: 'btn btn--primary btn--xl', 'data-testid': 'continuer', onclick: () => { store.game = saved.state; if (saved.fromBackup) toast('Sauvegarde principale abîmée : copie de secours chargée.'); store.go('jeu', 'bureau'); } },
-            'Continuer', h('small', null, `${saved.state.manager} · Saison ${saved.state.saison}`))
-          : null,
-        h('button', { class: `btn ${saved ? 'btn--ghost' : 'btn--primary btn--xl'}`, 'data-testid': 'nouvelle-carriere', onclick: () => store.go('nouvelle') }, 'Nouvelle carrière'),
-        h('button', { class: 'btn btn--link', onclick: () => importInput.click() }, 'Importer une sauvegarde'),
-        importInput,
-      ),
+    ),
+    h('div', { class: 'title__actions' }, principal),
+    h('div', { class: 'title__more' },
+      saved ? h('button', { class: 'btn btn--link', 'data-testid': 'nouvelle-carriere', onclick: () => store.go('nouvelle') }, 'Nouvelle carrière') : null,
+      h('button', { class: 'btn btn--link', 'data-testid': 'importer', onclick: () => importInput.click() }, saved ? 'Importer' : 'Importer une sauvegarde'),
+      importInput,
     ),
     h('p', { class: 'title__foot' }, 'Clubs, joueurs et compétitions entièrement fictifs.'),
   );
@@ -54,7 +66,7 @@ function reputationStars(rep: number): string {
 export function newCareerScreen(): HTMLElement {
   let selected: ClubDef | null = null;
   const nameInput = h('input', { class: 'input', placeholder: 'Ton nom de coach', maxlength: '24', value: 'Kevin', 'data-testid': 'nom-coach' });
-  const start = h('button', { class: 'btn btn--primary btn--xl', disabled: true, 'data-testid': 'signer' }, 'Choisis un club');
+  const start = h('button', { class: 'btn btn--primary btn--xl', disabled: true, 'data-testid': 'signer', 'data-guide': 'signer' }, 'Choisis un club');
   const detail = h('div', { class: 'pick__detail' }, h('p', { class: 'muted' }, 'Touche un écusson pour voir le club.'));
 
   const select = (c: ClubDef, btn: HTMLElement): void => {
@@ -69,19 +81,21 @@ export function newCareerScreen(): HTMLElement {
       h('div', { class: 'pick__head' }, crest(c, 64),
         h('div', null, h('h3', null, c.nom), h('p', { class: 'muted' }, `${DIVISION_NAMES[div as 1 | 2]} · ${c.stade} (${c.capacite.toLocaleString('fr-FR')} places)`))),
       h('dl', { class: 'kv' },
-        h('dt', null, 'Prestige'), h('dd', { class: 'stars' }, reputationStars(c.reputation)),
+        h('dt', null, 'Prestige'), h('dd', { class: 'stars', 'aria-label': `${Math.max(1, Math.min(5, Math.round(c.reputation / 20)))} sur 5` }, reputationStars(c.reputation)),
         h('dt', null, 'Budget'), h('dd', null, formatMoney(startingBudget(c.reputation))),
         h('dt', null, 'Défi'), h('dd', null, difficulty),
       ),
     );
+    poserGuide();
   };
 
+  const conseille = clubConseille(CLUB_DEFS, CLUBS_PER_DIVISION);
   const grid = (div: 1 | 2): HTMLElement => {
     const defs = div === 1 ? CLUB_DEFS.slice(0, CLUBS_PER_DIVISION) : CLUB_DEFS.slice(CLUBS_PER_DIVISION);
     return h('section', null,
       h('h2', { class: 'section-title' }, DIVISION_NAMES[div]),
       h('div', { class: 'pick__grid' }, ...defs.map((c) => {
-        const btn: HTMLElement = h('button', { class: 'pick__club', 'data-club': String(c.id), 'aria-label': c.nom, onclick: () => select(c, btn) },
+        const btn: HTMLElement = h('button', { class: 'pick__club', 'data-club': String(c.id), 'data-guide': c === conseille ? 'ecusson' : undefined, 'aria-label': c.nom, onclick: () => select(c, btn) },
           crest(c, 44), h('span', null, c.court));
         return btn;
       })),

@@ -7,8 +7,10 @@ import '@fontsource/barlow/400.css';
 import '@fontsource/barlow/500.css';
 import '@fontsource/barlow/600.css';
 import './ui/styles.css';
+import './ui/grille.css';
 import { setSound } from './ui/audio';
 import { clear } from './ui/dom';
+import { poserGuide } from './ui/components/guide';
 import { closeSheet } from './ui/components/overlay';
 import { matchScreen } from './ui/screens/match';
 import { shell } from './ui/screens/shell';
@@ -31,6 +33,7 @@ function render(): void {
       : store.screen === 'match' ? matchScreen()
         : store.game ? shell() : titleScreen();
   root.appendChild(view);
+  poserGuide();
   window.scrollTo(0, scrollY);
 }
 

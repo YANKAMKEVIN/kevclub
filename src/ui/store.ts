@@ -1,4 +1,5 @@
 import type { GameState } from '../core/types';
+import { ecrireProfil, lireProfil, type Profil } from '../save/profil';
 import { browserStore, SaveManager } from '../save/save';
 
 export type Tab = 'bureau' | 'effectif' | 'tactique' | 'mercato' | 'competitions' | 'club';
@@ -28,7 +29,10 @@ export class Store {
   screen: Screen = 'titre';
   tab: Tab = 'bureau';
   settings: Settings = loadSettings();
-  readonly saves = new SaveManager(browserStore());
+  private readonly kv = browserStore();
+  readonly saves = new SaveManager(this.kv);
+  /** Ce que le joueur a déjà appris sur cet appareil (guidage du premier lancement). */
+  profil: Profil = lireProfil(this.kv, this.saves.hasSave());
   private listeners: Listener[] = [];
 
   subscribe(fn: Listener): void {
@@ -49,6 +53,13 @@ export class Store {
 
   persist(): void {
     if (this.game) this.saves.save(this.game);
+  }
+
+  /** Le premier match est lancé : la main fantôme ne reviendra plus. */
+  terminerGuide(): void {
+    if (this.profil.guideFait) return;
+    this.profil = { ...this.profil, guideFait: true };
+    ecrireProfil(this.kv, this.profil);
   }
 
   go(screen: Screen, tab?: Tab): void {

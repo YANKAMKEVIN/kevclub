@@ -27,6 +27,13 @@ export function competitionsScreen(): HTMLElement {
   );
 }
 
+/** Un signe par zone du classement : la couleur du liseré ne porte pas l'information seule. */
+const ZONE: Record<string, { signe: string; titre: string }> = {
+  'zone-titre': { signe: '★', titre: 'Champion' },
+  'zone-montee': { signe: '▲', titre: 'Montée' },
+  'zone-relegation': { signe: '▼', titre: 'Relégation' },
+};
+
 function table(g: GameState, div: 1 | 2): HTMLElement {
   const rows = tableFor(g, div);
   return h('section', { class: 'card card--flush' },
@@ -36,8 +43,9 @@ function table(g: GameState, div: 1 | 2): HTMLElement {
       h('tbody', null, ...rows.map((r, i) => {
         const c = clubById(g, r.clubId);
         const zone = div === 1 && i === 0 ? 'zone-titre' : div === 2 && i < PROMOTED ? 'zone-montee' : div === 1 && i >= rows.length - PROMOTED ? 'zone-relegation' : '';
+        const signe = ZONE[zone];
         return h('tr', { class: `${zone}${c.id === g.clubId ? ' is-me' : ''}` },
-          h('td', null, String(i + 1)),
+          h('td', null, String(i + 1), signe ? h('span', { class: 'zone-signe', title: signe.titre }, signe.signe) : null),
           h('td', { class: 'table__club' }, crest(c, 20), h('span', null, c.nom)),
           h('td', null, String(r.j)),
           h('td', null, `${r.bp - r.bc > 0 ? '+' : ''}${r.bp - r.bc}`),
@@ -46,7 +54,7 @@ function table(g: GameState, div: 1 | 2): HTMLElement {
         );
       })),
     ),
-    h('p', { class: 'legend pad' }, div === 1 ? `Le 1er est champion, les ${PROMOTED} derniers descendent.` : `Les ${PROMOTED} premiers montent en ${DIVISION_NAMES[1]}.`),
+    h('p', { class: 'legend pad' }, div === 1 ? `★ Le 1er est champion, ▼ les ${PROMOTED} derniers descendent.` : `▲ Les ${PROMOTED} premiers montent en ${DIVISION_NAMES[1]}.`),
   );
 }
 
