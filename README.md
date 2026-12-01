@@ -11,6 +11,12 @@ Jeu de gestion de club de football **original**, jouable sur téléphone et ordi
 - **Club** : finances détaillées (billetterie, TV, sponsors, salaires), programme d'entraînement, centre de formation, palmarès.
 - **Carrière** : saisons enchaînées, objectifs du conseil, limogeage possible.
 
+## Prise en main (grille « top 10 mobile », version 1.3)
+- **Accueil** : un seul gros bouton doré, sous le pouce (centré à 75,5 % de la hauteur, 68 px de haut) : « Jouer » pour un nouveau joueur, « Continuer » ensuite. « Nouvelle carrière » et « Importer » sont de simples liens.
+- **Premier lancement** : un toucher, et on choisit déjà son club. Une main fantôme montre une étape à la fois (un écusson, la signature, le lancement de la saison, le premier match), éclaire la cible et assombrit le reste ; elle laisse passer les touchers et disparaît pour de bon au premier match (`src/engine/guide.ts`, profil versionné `src/save/profil.ts`).
+- **Verdict de match** : huit titres de victoire qui tournent, une phrase qui nomme la performance, la raison d'une défaite, puis ce qui attend le club ; les lignes arrivent en file toutes les 300 ms (`src/engine/praise.ts`).
+- **Lisibilité** : cibles d'au moins 44 px, textes à 4,5:1 au moins (mesurés sur les pixels affichés), jamais d'information portée par la couleur seule (★ ▲ ▼ au classement, ≠ hors poste, lettres sur les pastilles), couleurs distinctes en protanopie, deutéranopie et tritanopie (`tests/palette.test.ts`).
+
 ## Appli Android
 
 L'APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevclub/releases/latest/download/kevclub.apk> (l'ouvrir, puis autoriser l'installation).
@@ -45,13 +51,14 @@ open ios/App/App.xcodeproj
 - TypeScript strict + Vite, sans framework (léger sur mobile : ~35 Ko gzip de JS).
 - Moteur pur et déterministe (`src/engine`), séparé de l'interface (`src/ui`). Aucun fichier de plus de 450 lignes (règle ESLint).
 - Sauvegarde versionnée (`src/save`) : empreinte anti-corruption, copie de secours automatique, migrations, export/import.
-- Tests : Vitest (moteur) + Playwright (parcours complet d'une saison sur mobile et ordinateur).
+- Tests : Vitest (moteur, guide, verdict, palette) + Playwright (parcours complet d'une saison sur mobile et ordinateur, et `e2e/grille.spec.ts` : bouton d'accueil, touchers avant de jouer, main fantôme, verdict, cibles et contrastes sur 412 × 915 et 360 × 640).
 - CI GitHub Actions bloquante (types, lint, tests, build, parcours) puis déploiement GitHub Pages.
 
 ```bash
 npm ci
 npm run dev        # jeu en local
 npm run qa         # tout : types, lint, tests, build, parcours navigateur
+PORT=38417 npm run qa   # idem sur un port au choix (machine partagée)
 ```
 
 ## Illustrations
