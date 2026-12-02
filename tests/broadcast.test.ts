@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { camPan, camZoom, frameFor, goalMouth, goalTitle, momentum, momentumShare, projectPitch, shotArc } from '../src/ui/screens/broadcast';
+import { camPan, camZoom, frameFor, goalMouth, goalTitle, momentum, momentumShare, possessionShare, projectPitch, shotArc } from '../src/ui/screens/broadcast';
 
 describe('retransmission du match', () => {
   it('perspective : le fond est plus étroit et plus haut que le devant, le centre reste au centre', () => {
@@ -62,5 +62,12 @@ describe('retransmission du match', () => {
     expect(shotArc(0)).toBe(0);
     expect(shotArc(0.5)).toBe(1);
     expect(shotArc(1)).toBe(0);
+  });
+
+  it('possession en direct : jamais 100 % - 0 % en début de match, juste à la fin', () => {
+    expect(possessionShare(0, 0)).toBe(50);
+    expect(possessionShare(3, 0)).toBeLessThan(70);
+    expect(possessionShare(0, 4)).toBeGreaterThan(30);
+    expect(Math.abs(possessionShare(54, 36) - 60)).toBeLessThanOrEqual(1);
   });
 });

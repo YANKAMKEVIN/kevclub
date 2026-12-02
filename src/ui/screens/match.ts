@@ -12,7 +12,7 @@ import { bar, posTag, segmented } from '../components/widgets';
 import { h } from '../dom';
 import { store } from '../store';
 import { showDayResults } from './office';
-import { goalTitle, momentum, momentumShare } from './broadcast';
+import { goalTitle, momentum, momentumShare, possessionShare } from './broadcast';
 import { kitColors, PitchRenderer } from './pitch-renderer';
 
 const ICONS: Partial<Record<MatchEvent['type'], string>> = {
@@ -108,8 +108,7 @@ export function matchScreen(): HTMLElement {
     const [hs, as] = sim.sides;
     score.textContent = `${hs.goals} - ${as.goals}`;
     minute.textContent = sim.finished ? 'Terminé' : `${sim.minute}'`;
-    const pos = hs.possession + as.possession;
-    const ph = pos > 0 ? Math.round((hs.possession / pos) * 100) : 50;
+    const ph = possessionShare(hs.possession, as.possession);
     if (!sim.finished) mom = momentum(mom, sim.ball.x);
     const share = momentumShare(mom);
     momHome.style.width = `${share}%`;
@@ -203,9 +202,10 @@ export function matchScreen(): HTMLElement {
   return h('div', { class: 'match' },
     h('div', { class: 'match__bg', style: 'background-image:url(art/match.webp), var(--fallback)' }),
     h('header', { class: 'sb' },
-      h('div', { class: 'sb__team' }, crest(home, 40), h('span', null, home.court)),
+      // Ton club est marqué « Toi » : sans repère, « But adverse » à 1 - 0 pour le domicile semblait faux.
+      h('div', { class: `sb__team${me === 0 ? ' sb__team--moi' : ''}`, 'data-testid': me === 0 ? 'mon-club' : undefined }, crest(home, 40), h('span', null, home.court), me === 0 ? h('small', { class: 'sb__toi' }, 'Toi') : null),
       h('div', { class: 'sb__mid' }, score, minute),
-      h('div', { class: 'sb__team' }, crest(away, 40), h('span', null, away.court)),
+      h('div', { class: `sb__team${me === 1 ? ' sb__team--moi' : ''}`, 'data-testid': me === 1 ? 'mon-club' : undefined }, crest(away, 40), h('span', null, away.court), me === 1 ? h('small', { class: 'sb__toi' }, 'Toi') : null),
     ),
     momBar,
     h('div', { class: 'pitch-wrap' }, canvas, banner, h('span', { class: 'pitch-live' }, h('i'), 'DIRECT')),

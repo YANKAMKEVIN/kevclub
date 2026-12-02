@@ -85,3 +85,12 @@ export function shotArc(k: number): number {
   const t = Math.max(0, Math.min(1, k));
   return 4 * t * (1 - t);
 }
+
+/**
+ * Possession affichée en direct (part du domicile, en %). Chaque minute est attribuée à un camp :
+ * à la 4e, trois minutes sur trois donnaient « 100 % - 0 % ». On part donc de 5 minutes fictives
+ * de chaque côté, qui s'effacent au fil du match (moins d'un point d'écart à la 90e).
+ */
+export function possessionShare(home: number, away: number, prior = 5): number {
+  return Math.round(((home + prior) / (home + away + 2 * prior)) * 100);
+}
