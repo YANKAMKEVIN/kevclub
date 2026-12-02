@@ -17,6 +17,15 @@ Jeu de gestion de club de football **original**, jouable sur téléphone et ordi
 - **Verdict de match** : huit titres de victoire qui tournent, une phrase qui nomme la performance, la raison d'une défaite, puis ce qui attend le club ; les lignes arrivent en file toutes les 300 ms (`src/engine/praise.ts`).
 - **Lisibilité** : cibles d'au moins 44 px, textes à 4,5:1 au moins (mesurés sur les pixels affichés), jamais d'information portée par la couleur seule (★ ▲ ▼ au classement, ≠ hors poste, lettres sur les pastilles), couleurs distinctes en protanopie, deutéranopie et tritanopie (`tests/palette.test.ts`).
 
+## Match en direct, façon retransmission (version 1.4)
+- **Le stade** : tribunes pleines aux couleurs des deux clubs (les visiteurs groupés dans leur coin), projecteurs, panneaux publicitaires, terrain vu depuis la tribune en perspective, buts avec filets.
+- **Les joueurs** : silhouettes en maillot, short et numéro, qui courent ; le porteur du ballon est cerclé d'or.
+- **La caméra** : serrée sur téléphone, elle suit le ballon ; large sur ordinateur. Sur un tir, le ballon part en cloche vers le but.
+- **Le but** : le ballon file au fond, puis flash, tremblement, confettis aux couleurs du club, sa tribune qui saute, « BUT ! » avec le buteur, la minute et le score, et le téléphone qui vibre (rien de tout ça en mouvements réduits).
+- **La dynamique** : une barre aux couleurs des deux clubs montre qui pousse, comme dans les vrais jeux de gestion (`src/ui/screens/broadcast.ts`, testé dans `tests/broadcast.test.ts`).
+
+![Avant / après sur téléphone](docs/captures/mobile-avant-apres.webp)
+
 ## Appli Android
 
 L'APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevclub/releases/latest/download/kevclub.apk> (l'ouvrir, puis autoriser l'installation).

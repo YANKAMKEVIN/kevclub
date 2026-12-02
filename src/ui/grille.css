@@ -69,3 +69,30 @@ button.chip { min-height: 44px; min-width: 48px; }
 .screen { grid-template-columns: minmax(0, 1fr); }
 /* Tactique : l'étiquette du gardien, tout en bas, n'est plus rognée par le bord du terrain. */
 .pitch { overflow: visible; }
+
+/* Retransmission (v1.4) : dynamique du match, célébration de but, pastille DIRECT. */
+.mom { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-family: var(--cond); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.mom__lbl { opacity: 0.8; }
+.mom__track { position: relative; height: 10px; border-radius: 999px; overflow: hidden; background: var(--away, #888); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.mom__fill { height: 100%; width: 50%; transition: width 0.8s ease; box-shadow: 2px 0 0 #fbf7ee; }
+.mom__mid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: rgba(11, 10, 8, 0.7); }
+.pitch-canvas { aspect-ratio: 16 / 10; }
+@media (max-width: 640px) { .pitch-canvas { aspect-ratio: 5 / 4; } }
+.pitch-live { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 6px; background: rgba(11, 10, 8, 0.72); font-family: var(--cond); font-weight: 700; font-size: 0.74rem; letter-spacing: 0.12em; color: #fbf7ee; pointer-events: none; }
+.pitch-live i { width: 8px; height: 8px; border-radius: 50%; background: #e2483d; animation: livePulse 1.2s ease-in-out infinite; }
+@keyframes livePulse { 50% { opacity: 0.3; } }
+.goal-banner { align-content: center; gap: 4px; }
+.goal-banner strong { font-weight: 400; line-height: 0.95; }
+.goal-banner.is-on strong { animation: goalIn 0.55s cubic-bezier(.2, 1.6, .4, 1) both; }
+.goal-banner small { font-family: var(--cond); font-weight: 700; font-size: clamp(0.95rem, 3.6vw, 1.25rem); letter-spacing: 0.06em; color: #fbf7ee; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); opacity: 0; }
+.goal-banner.is-on small { animation: goalLine 0.3s 0.3s ease-out both; }
+@keyframes goalIn { from { transform: scale(2.4) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes goalLine { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sb__score.is-pop { animation: scorePop 0.6s cubic-bezier(.2, 1.8, .4, 1); }
+@keyframes scorePop { 30% { transform: scale(1.45); color: #fff6d0; } }
+@media (min-width: 900px) { .match .mom { grid-column: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .goal-banner.is-on strong, .goal-banner.is-on small, .sb__score.is-pop, .pitch-live i { animation: none; opacity: 1; }
+}
+.goal-banner.is-on { background: radial-gradient(ellipse at center, rgba(7, 21, 15, 0.62), rgba(7, 21, 15, 0.12) 70%); }
+.match .feed { align-content: start; }

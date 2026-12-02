@@ -12,6 +12,7 @@ import { bar, posTag, segmented } from '../components/widgets';
 import { h } from '../dom';
 import { store } from '../store';
 import { showDayResults } from './office';
+import { goalTitle, momentum, momentumShare } from './broadcast';
 import { kitColors, PitchRenderer } from './pitch-renderer';
 
 const ICONS: Partial<Record<MatchEvent['type'], string>> = {
@@ -49,7 +50,13 @@ export function matchScreen(): HTMLElement {
   const stats = h('div', { class: 'mstats' });
   const feed = h('ol', { class: 'feed', 'data-testid': 'commentaires' });
   const canvas = h('canvas', { class: 'pitch-canvas', 'aria-label': 'Terrain en direct' });
-  const banner = h('div', { class: 'goal-banner', 'aria-live': 'polite' });
+  const banner = h('div', { class: 'goal-banner', 'aria-live': 'polite', 'data-testid': 'celebration' });
+  const kits = kitColors(home.couleurs, away.couleurs);
+  const momHome = h('div', { class: 'mom__fill', style: `background:${kits[0][0]}` });
+  const momBar = h('div', { class: 'mom', 'data-testid': 'dynamique', role: 'meter', 'aria-label': 'Dynamique du match', 'aria-valuemin': '5', 'aria-valuemax': '95', 'aria-valuenow': '50', style: `--away:${kits[1][0]}` },
+    h('span', { class: 'mom__lbl' }, `◀ ${home.court}`), h('div', { class: 'mom__track' }, momHome, h('i', { class: 'mom__mid' })), h('span', { class: 'mom__lbl' }, `${away.court} ▶`));
+  let mom = 0;
+  let celebration = 0;
   const togglePause = (): void => {
     paused = !paused;
     pauseBtn.textContent = paused ? '▶' : '⏸';
@@ -59,18 +66,39 @@ export function matchScreen(): HTMLElement {
   const endBtn = h('button', { class: 'ctrl ctrl--wide', 'data-testid': 'fin-match', onclick: () => finishNow() }, 'Fin ⏭');
   const doneBtn = h('button', { class: 'btn btn--primary btn--xl hidden', 'data-testid': 'terminer', onclick: () => leave() }, 'Résultats de la journée ▸');
 
+  let bulk = false;
   const pushEvent = (e: MatchEvent): void => {
-    
     const mine = e.side === me && e.type !== 'mi-temps' && e.type !== 'fin' && e.type !== 'coup-envoi';
     feed.prepend(h('li', { class: `ev ev--${e.type}${mine ? ' ev--mine' : ''}` }, h('b', null, `${e.minute}'`), h('span', { class: 'ev__icon' }, ICONS[e.type] ?? '•'), h('span', null, e.texte)));
     while (feed.children.length > 40) feed.lastElementChild?.remove();
+    if (e.type === 'but' || e.type === 'arret' || e.type === 'rate') {
+      mom = momentum(mom, sim.ball.x, e.side);
+      if (!bulk) renderer.shot(e.side);
+    }
     if (e.type === 'but') {
-      renderer.flash = 1;
-      roar(e.side === me ? 1.2 : 0.6);
-      banner.textContent = e.side === me ? 'BUT !' : 'But adverse…';
+      const scorer = e.pid !== undefined ? sim.sides[e.side].input.squad.find((p) => p.id === e.pid) : undefined;
+      const [hs, as] = sim.sides;
+      const t = goalTitle(e.side === me, scorer ? shortName(scorer) : null, e.minute, [hs.goals, as.goals]);
+      banner.replaceChildren(h('strong', null, t.titre), h('small', null, t.ligne));
       banner.className = `goal-banner is-on ${e.side === me ? 'is-mine' : 'is-them'}`;
-      hold = 1300;
-      setTimeout(() => { banner.className = 'goal-banner'; }, 1500);
+      score.classList.remove('is-pop');
+      void score.offsetWidth;
+      score.classList.add('is-pop');
+      if (bulk) {
+        renderer.flash = 1;
+        clearTimeout(celebration);
+        celebration = window.setTimeout(() => { banner.className = 'goal-banner'; }, 1600);
+        return;
+      }
+      // Le ballon part au fond, puis la célébration.
+      hold = 2200;
+      setTimeout(() => {
+        renderer.goal(e.side);
+        roar(e.side === me ? 1.2 : 0.6);
+        if (e.side === me) navigator.vibrate?.([60, 40, 140]);
+      }, 480);
+      clearTimeout(celebration);
+      celebration = window.setTimeout(() => { banner.className = 'goal-banner'; }, 2300);
     } else if (e.type === 'mi-temps' || e.type === 'coup-envoi') whistle(false);
     else if (e.type === 'fin') whistle(true);
     else if (e.type === 'rouge') toast(e.texte, 'mauvais');
@@ -82,6 +110,10 @@ export function matchScreen(): HTMLElement {
     minute.textContent = sim.finished ? 'Terminé' : `${sim.minute}'`;
     const pos = hs.possession + as.possession;
     const ph = pos > 0 ? Math.round((hs.possession / pos) * 100) : 50;
+    if (!sim.finished) mom = momentum(mom, sim.ball.x);
+    const share = momentumShare(mom);
+    momHome.style.width = `${share}%`;
+    momBar.setAttribute('aria-valuenow', String(share));
     stats.replaceChildren(
       h('div', null, h('b', null, `${ph}%`), h('small', null, 'Possession'), h('b', null, `${100 - ph}%`)),
       h('div', null, h('b', null, `${hs.shots} (${hs.onTarget})`), h('small', null, 'Tirs (cadrés)'), h('b', null, `${as.shots} (${as.onTarget})`)),
@@ -104,7 +136,9 @@ export function matchScreen(): HTMLElement {
   };
 
   const finishNow = (): void => {
+    bulk = true;
     while (!sim.finished) for (const e of sim.step()) pushEvent(e);
+    bulk = false;
     hold = 0;
     onFinished();
   };
@@ -130,7 +164,8 @@ export function matchScreen(): HTMLElement {
     if (sim.finished) leave();
   };
 
-  const renderer = new PitchRenderer(canvas, sim, kitColors(home.couleurs, away.couleurs));
+  const renderer = new PitchRenderer(canvas, sim, kits);
+  (window as unknown as { __kevcam?: () => object }).__kevcam = () => ({ ...renderer.view, dynamique: momentumShare(mom) });
   for (const e of sim.events) pushEvent(e);
   refreshHud();
 
@@ -172,7 +207,8 @@ export function matchScreen(): HTMLElement {
       h('div', { class: 'sb__mid' }, score, minute),
       h('div', { class: 'sb__team' }, crest(away, 40), h('span', null, away.court)),
     ),
-    h('div', { class: 'pitch-wrap' }, canvas, banner),
+    momBar,
+    h('div', { class: 'pitch-wrap' }, canvas, banner, h('span', { class: 'pitch-live' }, h('i'), 'DIRECT')),
     stats,
     controls,
     doneBtn,

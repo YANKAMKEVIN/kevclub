@@ -48,6 +48,15 @@ test('parcours complet : carrière, mercato, tactique, match en direct, saison e
   await page.getByTestId('lancer-saison').click();
   await page.getByTestId('jouer-direct').click();
   await expect(page.getByTestId('minute')).not.toHaveText("0'", { timeout: 10_000 });
+  // Retransmission : tribunes pleines, barre de dynamique, caméra serrée sur téléphone.
+  await expect(page.getByTestId('dynamique')).toBeVisible();
+  const cam = await page.evaluate(() => (window as unknown as { __kevcam: () => { zoom: number; fans: number; dynamique: number } }).__kevcam());
+  expect(cam.fans).toBeGreaterThan(150);
+  expect(cam.dynamique).toBeGreaterThanOrEqual(5);
+  expect(cam.dynamique).toBeLessThanOrEqual(95);
+  const vw = page.viewportSize()?.width ?? 1280;
+  if (vw < 640) expect(cam.zoom).toBeGreaterThan(1.2);
+  else expect(cam.zoom).toBeCloseTo(1, 1);
   await page.getByTestId('consignes').click();
   await page.getByTestId('live-pressing').locator('[data-value=haut]').click();
   await page.getByTestId('changements').click();
