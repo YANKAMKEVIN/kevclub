@@ -104,6 +104,14 @@ for (const tel of TELEPHONES) {
     await toucher(page.getByTestId('pause-match'));
     await boiteStable(page.getByTestId('commentaires').locator('li').first());
     await ecranConforme(page, 'match en direct');
+    // Écart 2 du comparatif : glisser le doigt sur les commentaires ne surligne rien. Ton club est repéré au tableau.
+    const fil = await page.getByTestId('commentaires').boundingBox();
+    await page.mouse.move(fil!.x + 10, fil!.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(fil!.x + fil!.width - 10, fil!.y + fil!.height - 10, { steps: 6 });
+    await page.mouse.up();
+    expect(await page.evaluate(() => getSelection()?.toString() ?? ''), 'aucun texte surligné au glisser').toBe('');
+    await expect(page.getByTestId('mon-club')).toContainText('Toi');
     await toucher(page.getByTestId('pause-match'));
 
     // 4. Coup de sifflet final : le verdict arrive en file, toutes les 300 ms, la suite puis le bouton en dernier.
