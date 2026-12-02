@@ -139,6 +139,9 @@ export function matchScreen(): HTMLElement {
     while (!sim.finished) for (const e of sim.step()) pushEvent(e);
     bulk = false;
     hold = 0;
+    // On saute à la fin : le dernier bandeau de but ne reste pas par-dessus le verdict.
+    clearTimeout(celebration);
+    banner.className = 'goal-banner';
     onFinished();
   };
 
