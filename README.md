@@ -12,7 +12,7 @@ Jeu de gestion de club de football **original**, jouable sur téléphone et ordi
 - **Carrière** : saisons enchaînées, objectifs du conseil, limogeage possible.
 
 ## Prise en main (grille « top 10 mobile », version 1.3)
-- **Accueil** : un seul gros bouton doré, sous le pouce (centré à 75,5 % de la hauteur, 68 px de haut) : « Jouer » pour un nouveau joueur, « Continuer » ensuite. « Nouvelle carrière » et « Importer » sont de simples liens.
+- **Accueil** : un seul gros bouton, sous le pouce (centré à 75,5 % de la hauteur, 68 px de haut) : « Coup d'envoi » pour un nouveau joueur, « Continuer » ensuite. « Nouvelle carrière » et « Importer » sont de simples liens.
 - **Premier lancement** : un toucher, et on choisit déjà son club. Une main fantôme montre une étape à la fois (un écusson, la signature, le lancement de la saison, le premier match), éclaire la cible et assombrit le reste ; elle laisse passer les touchers et disparaît pour de bon au premier match (`src/engine/guide.ts`, profil versionné `src/save/profil.ts`).
 - **Verdict de match** : huit titres de victoire qui tournent, une phrase qui nomme la performance, la raison d'une défaite, puis ce qui attend le club ; les lignes arrivent en file toutes les 300 ms (`src/engine/praise.ts`).
 - **Lisibilité** : cibles d'au moins 44 px, textes à 4,5:1 au moins (mesurés sur les pixels affichés), jamais d'information portée par la couleur seule (★ ▲ ▼ au classement, ≠ hors poste, lettres sur les pastilles), couleurs distinctes en protanopie, deutéranopie et tritanopie (`tests/palette.test.ts`).
@@ -23,6 +23,15 @@ Jeu de gestion de club de football **original**, jouable sur téléphone et ordi
 - **La caméra** : serrée sur téléphone, elle suit le ballon ; large sur ordinateur. Sur un tir, le ballon part en cloche vers le but.
 - **Le but** : le ballon file au fond, puis flash, tremblement, confettis aux couleurs du club, sa tribune qui saute, « BUT ! » avec le buteur, la minute et le score, et le téléphone qui vibre (rien de tout ça en mouvements réduits).
 - **La dynamique** : une barre aux couleurs des deux clubs montre qui pousse, comme dans les vrais jeux de gestion (`src/ui/screens/broadcast.ts`, testé dans `tests/broadcast.test.ts`).
+
+## Le journal sportif (version 1.5)
+L'interface est imprimée comme la une d'un quotidien sportif (`src/ui/journal.css`) :
+- **Matière** : papier journal, filets d'encre, colonnes ; plus de cartes ni de boutons arrondis.
+- **Lettrage** : Anton condensée pour les titres, le score, les manchettes.
+- **Boutons** : l'action est une *manchette* (pavé jaune de une #F2C230, encre #10241C, double filet, décalée comme un placard collé) ; les choix secondaires sont des *brèves* (papier blanc, filet rouge #C23B22).
+- **Vocabulaire** : « Coup d'envoi » à la place de « Jouer », à l'accueil comme au bureau.
+- **Mouvement** : en haut de la une, le fil des affiches de la première journée défile lentement (`src/ui/components/bandeau.ts`) ; il s'arrête en mouvements réduits.
+- **HUD** : le budget est un encadré jaune, l'onglet actif un pavé de une, le score un encadré de résultats, « Toi » et « Direct » des étiquettes rouges, la consigne de la main fantôme un bandeau « Flash ». Les effets de but (« BUT ! », score qui saute, confettis) sont inchangés.
 
 ![Avant / après sur téléphone](docs/captures/mobile-avant-apres.webp)
 

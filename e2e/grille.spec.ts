@@ -53,7 +53,7 @@ for (const tel of TELEPHONES) {
     await expect(page.locator('.logo')).toBeVisible();
     expect(Date.now() - t0, 'accueil jouable en moins de 4 s').toBeLessThan(4000);
     await boutonPrincipal(page, 'nouvelle-carriere');
-    await expect(page.getByTestId('nouvelle-carriere')).toContainText('Jouer');
+    await expect(page.getByTestId('nouvelle-carriere')).toContainText("Coup d'envoi");
     await ecranConforme(page, 'accueil');
 
     // Chronomètre du premier geste : on repart d'un lancement neuf (les mesures ci-dessus ne comptent pas).

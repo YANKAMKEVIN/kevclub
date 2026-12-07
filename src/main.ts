@@ -8,6 +8,7 @@ import '@fontsource/barlow/500.css';
 import '@fontsource/barlow/600.css';
 import './ui/styles.css';
 import './ui/grille.css';
+import './ui/journal.css';
 import { setSound } from './ui/audio';
 import { clear } from './ui/dom';
 import { poserGuide } from './ui/components/guide';

@@ -4,6 +4,7 @@ import { formatMoney } from '../../engine/finance';
 import { newGame, startingBudget } from '../../engine/game';
 import { clubConseille } from '../../engine/guide';
 import { deserialize } from '../../save/save';
+import { bandeau } from '../components/bandeau';
 import { crest } from '../components/crest';
 import { poserGuide } from '../components/guide';
 import { toast } from '../components/overlay';
@@ -34,15 +35,16 @@ export function titleScreen(): HTMLElement {
     if (saved.fromBackup) toast('Sauvegarde principale abîmée : copie de secours chargée.');
     store.go('jeu', 'bureau');
   };
-  // Un seul gros bouton, sous le pouce : « Continuer » s'il y a une carrière, sinon « Jouer ».
+  // Un seul gros bouton, sous le pouce : « Continuer » s'il y a une carrière, sinon « Coup d'envoi ».
   const principal = saved
     ? h('button', { class: 'btn btn--primary btn--xl title__go', 'data-testid': 'continuer', onclick: reprendre },
       'Continuer', h('small', null, `${saved.state.manager} · Saison ${saved.state.saison}`))
     : h('button', { class: 'btn btn--primary btn--xl title__go', 'data-testid': 'nouvelle-carriere', onclick: () => store.go('nouvelle') },
-      'Jouer', h('small', null, 'Choisis ton club'));
+      'Coup d\'envoi', h('small', null, 'Choisis ton club'));
   return h('main', { class: 'title' },
     h('div', { class: 'title__art', style: 'background-image:url(art/titre.webp), var(--fallback)' }),
     h('div', { class: 'title__shade' }),
+    bandeau(),
     h('div', { class: 'title__content' },
       h('p', { class: 'title__kicker' }, 'Manager de football'),
       h('h1', { class: 'logo' }, h('span', null, 'KEV'), 'CLUB'),

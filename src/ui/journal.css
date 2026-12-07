@@ -1,0 +1,137 @@
+/*
+ * Kevclub, version 1.5 : le jeu est un journal sportif.
+ * Jaune de une, encre vert-noir, papier blanc, rouge des manchettes ; titres en Anton condensée.
+ * Le bouton d'action est une manchette (pavé jaune encadré d'encre), les boutons secondaires des brèves
+ * (papier blanc, filet rouge), les consignes un bandeau « Flash », le score un encadré de résultats.
+ * Aucun coin arrondi générique : on imprime, on ne gonfle pas.
+ */
+:root {
+  --une: #f2c230;
+  --une-encre: #10241c;
+  --une-blanc: #ffffff;
+  --une-rouge: #c23b22;
+  /* décalage d'impression de la manchette : encre sur le papier, blanc sur la nuit */
+  --decal: var(--une-encre);
+  --radius: 3px;
+}
+.title, .app, .match, .pick { --decal: var(--une-blanc); }
+.card--paper, .sheet, .pick__footer, .verdict-card { --decal: var(--une-encre); }
+
+/* ---------- Boutons ---------- */
+.btn { border-radius: 2px; }
+.btn--primary, .btn--ghost, .ctrl { min-height: 48px; }
+/* La manchette : pavé jaune de une, titre condensé, filet d'encre, décalé comme un placard collé. */
+.btn--primary {
+  background: var(--une); color: var(--une-encre); border: 0; border-radius: 0;
+  font-family: var(--display); font-weight: 400; letter-spacing: 0.05em;
+  box-shadow: inset 0 0 0 2px var(--une-encre), inset 0 0 0 4px var(--une), inset 0 0 0 5px var(--une-encre), 4px 4px 0 var(--decal);
+}
+.btn--primary:active { transform: translate(2px, 2px); box-shadow: inset 0 0 0 2px var(--une-encre), inset 0 0 0 4px var(--une), inset 0 0 0 5px var(--une-encre), 2px 2px 0 var(--decal); }
+.btn--primary small { font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; opacity: 1; color: var(--une-encre); }
+.title__go small { color: var(--une-encre); }
+/* La brève : papier blanc, encre, filet rouge à gauche. */
+.btn--ghost { background: var(--une-blanc); color: var(--une-encre); border: 0; border-left: 6px solid var(--une-rouge); border-radius: 0; }
+.btn--danger { border-radius: 0; }
+.btn:focus-visible, .ctrl:focus-visible, .tabbar__btn:focus-visible, .pick__club:focus-visible, .chip:focus-visible, .seg__btn:focus-visible {
+  outline: 3px solid var(--une); outline-offset: 3px;
+}
+.card--paper .btn:focus-visible, .sheet .btn:focus-visible, .pick__footer .btn:focus-visible { outline-color: var(--une-rouge); }
+
+/* ---------- Écran titre : une de journal ---------- */
+.title__kicker { display: inline-block; margin: 0; padding: 0.15em 0.6em; background: var(--une-rouge); color: var(--une-blanc); letter-spacing: 0.24em; }
+/* Anton déborde de sa ligne (0,85) d'un tiers de corps en haut et en bas : on laisse cette marge autour du titre,
+   pour que ni la manchette rouge ni le double filet ne passent sous les lettres. */
+.logo { text-shadow: none; margin: 0.34em 0 0.34em; }
+.logo span { color: var(--une); }
+.title__tag { margin-top: 0; padding-top: 0.55rem; border-top: 5px double var(--une); }
+
+/* Téléphone couché : la une se lit en deux colonnes, le titre à gauche, la manchette à droite sous le pouce. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .title { height: 100dvh; min-height: 320px; }
+  .title__content { left: max(24px, env(safe-area-inset-left)); top: calc(34px + 14px + env(safe-area-inset-top)); bottom: auto; width: 54%; transform: none; }
+  .logo { font-size: clamp(3rem, 21vh, 6rem); }
+  .title__tag { font-size: 1rem; }
+  .title__actions, .title__more { left: auto; right: max(24px, env(safe-area-inset-right)); width: min(38%, 360px); }
+  .title__actions { top: 58%; transform: translateY(-50%); }
+  .title__more { top: calc(58% + 44px); transform: none; }
+}
+
+/* Le fil des affiches, en haut de la une : seul mouvement au repos. */
+.bandeau {
+  position: absolute; z-index: 2; left: 0; right: 0; top: env(safe-area-inset-top); height: 34px;
+  display: flex; align-items: stretch; background: var(--une); color: var(--une-encre);
+  border-bottom: 2px solid var(--une-encre); font-family: var(--cond); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.bandeau__titre { flex: none; display: grid; place-items: center; padding: 0 0.8em; background: var(--une-encre); color: var(--une); font-family: var(--display); font-weight: 400; letter-spacing: 0.08em; }
+.bandeau__fenetre { position: relative; flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; }
+.bandeau__defile { display: flex; width: max-content; animation: bandeau-defile 48s linear infinite; will-change: transform; }
+.bandeau__piste { display: flex; align-items: center; flex: none; }
+.bandeau__affiche, .bandeau__ligue { padding: 0 0.9em; white-space: nowrap; }
+.bandeau__ligue { font-family: var(--display); font-weight: 400; color: var(--une-encre); }
+.bandeau__affiche + .bandeau__affiche { border-left: 1px solid rgba(16, 36, 28, 0.45); }
+@keyframes bandeau-defile { to { transform: translateX(-50%); } }
+
+/* ---------- Consigne de la main fantôme : le bandeau « Flash » ---------- */
+.guide-consigne {
+  display: flex; align-items: center; gap: 0.6em; border-radius: 0; padding: 0.4em 0.8em 0.4em 0;
+  background: var(--une-rouge); color: var(--une-blanc); font-family: var(--display); font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; text-align: left;
+}
+.guide-consigne::before { content: 'Flash'; flex: none; align-self: stretch; display: grid; place-items: center; margin: -0.4em 0; padding: 0 0.6em; background: var(--une); color: var(--une-encre); letter-spacing: 0.1em; }
+
+/* ---------- HUD : en-tête de journal ---------- */
+.topbar { border-bottom: 3px solid var(--une); }
+.topbar__club strong { font-family: var(--display); font-weight: 400; letter-spacing: 0.05em; }
+.topbar__money { border-radius: 0; background: var(--une); color: var(--une-encre); font-family: var(--display); font-weight: 400; letter-spacing: 0.04em; box-shadow: 3px 3px 0 var(--une-blanc); }
+.tabbar { border-top: 3px solid var(--une); }
+.tabbar__btn.is-on { color: var(--une-encre); background: var(--une); }
+.tabbar__btn.is-on::before { content: none; }
+.badge { border-radius: 0; background: var(--une-rouge); }
+
+/* ---------- Cartes : colonnes imprimées ---------- */
+.icon-btn { border-radius: 2px; }
+.card--match .row { align-items: stretch; }
+.result { border-radius: 0; }
+.result--mine { background: rgba(242, 194, 48, 0.4); box-shadow: inset 5px 0 0 var(--une-encre); }
+.card--paper::after { border-radius: 0; border-width: 1px; border-color: rgba(16, 36, 28, 0.35); }
+.card--match { border: 0; border-top: 6px solid var(--une); }
+.versus__vs { color: var(--une); }
+.compare__bar { border-radius: 0; background: var(--une-rouge); }
+.compare__bar i { background: var(--une); }
+.sheet { border-radius: 0; border-top: 6px solid var(--une); }
+@media (min-width: 700px) { .sheet { border-radius: 0; } }
+.pick__footer { border-radius: 0; border-top: 6px solid var(--une); }
+.pick__club { border-radius: 2px; }
+.pick__club.is-on { border-color: var(--une); }
+.input { border-radius: 2px; }
+.chip { border-radius: 2px; }
+.seg, .seg__btn { border-radius: 2px; }
+.pline, .tag, .train__opt, .fin-sum div, .renew, .note { border-radius: 0; }
+.pline { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08); }
+/* classement : la colonne des résultats, en-tête souligné du jaune de une */
+.table th { border-bottom: 2px solid var(--une); opacity: 0.85; }
+.toast { border-radius: 0; border-left: 6px solid var(--une); }
+
+/* ---------- Match en direct : l'encadré des résultats ---------- */
+.sb { border-radius: 0; border: 0; border-top: 6px solid var(--une); background: var(--une-encre); }
+.sb__score { color: var(--une); text-shadow: none; }
+.sb__toi { border-radius: 0; background: var(--une-rouge); color: var(--une-blanc); }
+.pitch-wrap { border-radius: 0; }
+.pitch-live { border-radius: 0; background: var(--une-rouge); color: var(--une-blanc); }
+.pitch-live i { background: var(--une-blanc); }
+.mom__track { border-radius: 0; }
+/* commandes : une rangée de cases blanches, comme une grille de résultats */
+.controls { gap: 3px; }
+.ctrl { flex: 1 1 auto; padding: 0 0.6em; border: 0; border-radius: 0; background: var(--une-blanc); color: var(--une-encre); letter-spacing: 0.02em; }
+.ctrl:active { background: var(--une); }
+.ev { border-radius: 0; }
+.ev b { color: var(--une); }
+
+/* ---------- Verdict : la une du lendemain ---------- */
+.verdict-card { border-radius: 0; border-top: 6px solid var(--une-encre); box-shadow: inset 0 3px 0 var(--une), var(--shadow); }
+.verdict-card__titre { border-bottom: 3px double var(--une-encre); padding-bottom: 0.15em; }
+.verdict-card__signe { border-radius: 0; }
+.verdict-card__raison { border-radius: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bandeau__defile { animation: none; transform: none; }
+}
