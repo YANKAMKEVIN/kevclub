@@ -4,6 +4,12 @@ import { type Deficiency, type Rgb, contrast, deltaE, hex, simulate } from './su
 
 const css = readFileSync(new URL('../src/ui/styles.css', import.meta.url), 'utf8');
 const grille = readFileSync(new URL('../src/ui/grille.css', import.meta.url), 'utf8');
+const journal = readFileSync(new URL('../src/ui/journal.css', import.meta.url), 'utf8');
+const jeton = (feuille: string, name: string): Rgb => {
+  const m = feuille.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
+  if (!m) throw new Error(`jeton introuvable : ${name}`);
+  return hex(m[1]!);
+};
 const token = (name: string): Rgb => {
   const m = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
   if (!m) throw new Error(`jeton introuvable : ${name}`);
@@ -51,10 +57,15 @@ describe('palette : lisibilité (4,5:1 au moins)', () => {
       expect(contrast(sur(token('chalk'), 0.6, bg), bg)).toBeGreaterThanOrEqual(4.5);
     }
   });
-  it('bouton d\'action : texte sombre sur l\'or, une seule couleur d\'action', () => {
-    for (const or of ['gold', 'gold-2'] as const) expect(contrast(hex('#24190a'), token(or))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(hex('#4a3610'), token('gold'))).toBeGreaterThanOrEqual(4.5);
-    expect(css.match(/\.btn--primary \{ background: linear-gradient\(180deg, var\(--gold-2\), var\(--gold\)\)/)).not.toBeNull();
+  it('bouton d\'action : la manchette, encre sur le jaune de une, une seule couleur d\'action', () => {
+    const une = jeton(journal, 'une');
+    expect(contrast(jeton(journal, 'une-encre'), une), 'manchette').toBeGreaterThanOrEqual(4.5);
+    expect(contrast(jeton(journal, 'une-encre'), jeton(journal, 'une-blanc')), 'brève').toBeGreaterThanOrEqual(4.5);
+    expect(contrast(jeton(journal, 'une-blanc'), jeton(journal, 'une-rouge')), 'bandeau Flash, Toi, Direct').toBeGreaterThanOrEqual(4.5);
+    // aplat jaune, coins droits : plus de dégradé doré en pilule
+    const manchette = journal.match(/\.btn--primary \{([^}]*)\}/)![1]!;
+    expect(manchette).toMatch(/background: var\(--une\)/);
+    expect(manchette).toMatch(/border-radius: 0/);
   });
   it('texte blanc sur les pastilles de poste et de forme', () => {
     for (const s of ['.pos--GB', '.pos--DEF', '.pos--MIL', '.pos--ATT', '.fp--V', '.fp--N']) {

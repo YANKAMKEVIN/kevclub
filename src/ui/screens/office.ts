@@ -65,7 +65,7 @@ function nextMatchCard(g: GameState): HTMLElement {
     ),
     oppRow ? h('p', { class: 'muted center' }, `Forme de ${opp.court} : `, formPills(oppRow.forme)) : null,
     h('div', { class: 'row' },
-      h('button', { class: 'btn btn--primary btn--grow', 'data-testid': 'jouer-direct', 'data-guide': 'jouer-direct', onclick: () => { store.terminerGuide(); store.go('match'); } }, '▶ Jouer en direct'),
+      h('button', { class: 'btn btn--primary btn--grow', 'data-testid': 'jouer-direct', 'data-guide': 'jouer-direct', onclick: () => { store.terminerGuide(); store.go('match'); } }, 'Coup d\'envoi ▸', h('small', null, 'Match en direct')),
       h('button', { class: 'btn btn--ghost', 'data-testid': 'resultat-rapide', onclick: () => quickPlay() }, 'Résultat'),
     ),
   );
