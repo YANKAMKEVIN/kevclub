@@ -57,6 +57,15 @@ test('parcours complet : carrière, mercato, tactique, match en direct, saison e
   const vw = page.viewportSize()?.width ?? 1280;
   if (vw < 640) expect(cam.zoom).toBeGreaterThan(1.2);
   else expect(cam.zoom).toBeCloseTo(1, 1);
+  // Ralenti du but : l'action repasse au ralenti, le badge DIRECT s'efface, un toucher le passe.
+  await page.waitForTimeout(2500);
+  expect(await page.evaluate(() => (window as unknown as { __kevralenti: () => boolean }).__kevralenti())).toBe(true);
+  await expect(page.locator('.pitch-wrap.is-replay')).toBeVisible();
+  await page.locator('.pitch-canvas').dispatchEvent('click');
+  await expect(page.locator('.pitch-wrap.is-replay')).toHaveCount(0);
+  const rp = await page.evaluate(() => (window as unknown as { __kevcam: () => { replays: number; replaying: boolean } }).__kevcam());
+  expect(rp.replays).toBe(1);
+  expect(rp.replaying).toBe(false);
   await page.getByTestId('consignes').click();
   await page.getByTestId('live-pressing').locator('[data-value=haut]').click();
   await page.getByTestId('changements').click();

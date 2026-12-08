@@ -96,3 +96,7 @@ button.chip { min-height: 44px; min-width: 48px; }
 }
 .goal-banner.is-on { background: radial-gradient(ellipse at center, rgba(7, 21, 15, 0.62), rgba(7, 21, 15, 0.12) 70%); }
 .match .feed { align-content: start; }
+
+/* Ralenti du but (1.6) : le badge DIRECT s'efface, le canvas affiche « RALENTI ». */
+.pitch-wrap.is-replay .pitch-live { opacity: 0; transition: opacity .2s; }
+.pitch-wrap.is-replay { cursor: pointer; }

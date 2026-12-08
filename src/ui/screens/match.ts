@@ -13,6 +13,7 @@ import { h } from '../dom';
 import { store } from '../store';
 import { showDayResults } from './office';
 import { goalTitle, momentum, momentumShare, possessionShare } from './broadcast';
+import { replayDuration, shouldReplay } from './replay';
 import { kitColors, PitchRenderer } from './pitch-renderer';
 
 const ICONS: Partial<Record<MatchEvent['type'], string>> = {
@@ -90,8 +91,10 @@ export function matchScreen(): HTMLElement {
         celebration = window.setTimeout(() => { banner.className = 'goal-banner'; }, 1600);
         return;
       }
-      // Le ballon part au fond, puis la célébration.
-      hold = 2200;
+      // Le ballon part au fond, puis la célébration ; sur nos buts, l'action repasse ensuite au ralenti.
+      const replay = shouldReplay(e.side === me, speed, renderer.reduced, bulk);
+      hold = 2200 + (replay ? replayDuration() * 1000 + 300 : 0);
+      if (replay) setTimeout(() => { if (!renderer.replayGoal()) hold = Math.min(hold, 0); }, 2300);
       setTimeout(() => {
         renderer.goal(e.side);
         roar(e.side === me ? 1.2 : 0.6);
@@ -167,7 +170,15 @@ export function matchScreen(): HTMLElement {
   };
 
   const renderer = new PitchRenderer(canvas, sim, kits);
+  renderer.onReplayEnd = () => { hold = Math.min(hold, 150); };
+  canvas.addEventListener('click', () => renderer.skipReplay());
   (window as unknown as { __kevcam?: () => object }).__kevcam = () => ({ ...renderer.view, dynamique: momentumShare(mom) });
+  // Parcours automatisé : rejoue au ralenti les dernières secondes, comme après un de nos buts.
+  (window as unknown as { __kevralenti?: () => boolean }).__kevralenti = () => {
+    renderer.goal(me);
+    hold = replayDuration() * 1000 + 300;
+    return renderer.replayGoal();
+  };
   for (const e of sim.events) pushEvent(e);
   refreshHud();
 
@@ -191,6 +202,7 @@ export function matchScreen(): HTMLElement {
       }
     }
     renderer.draw();
+    canvas.parentElement?.classList.toggle('is-replay', renderer.view.replaying);
     raf = requestAnimationFrame(loop);
   };
   const onResize = (): void => renderer.resize();
