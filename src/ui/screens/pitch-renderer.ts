@@ -1,6 +1,8 @@
 import type { MatchSim } from '../../engine/match';
 import { FORMATIONS } from '../../engine/tactics';
 import { camPan, camZoom, frameFor, goalMouth, projectPitch, shotArc, type Frame } from './broadcast';
+import { drawFigure } from './figure';
+import { drawReplayOverlay, drawTrail, pickFrames, Recorder, replayDuration, sampleAt, type Snap } from './replay';
 
 interface Dot {
   x: number;
@@ -45,6 +47,12 @@ export class PitchRenderer {
   private dpr = 1;
   private zoom = 1;
   private frame: Frame = frameFor(16, 9);
+  private readonly recorder = new Recorder();
+  private goalT = Number.NaN;
+  private replay: { frames: Snap[]; t: number; dur: number; saved: Snap } | null = null;
+  private replays = 0;
+  /** Appelé quand le ralenti se termine (ou qu'on le passe). */
+  onReplayEnd: (() => void) | null = null;
   flash = 0; // intensité du flash de but
   shake = 0;
   /** Mouvements réduits : ni tremblement, ni confettis, caméra fixe. */
@@ -71,8 +79,8 @@ export class PitchRenderer {
   }
 
   /** Vue de l'extérieur (parcours automatisé). */
-  get view(): { zoom: number; pan: number; fans: number } {
-    return { zoom: this.zoom, pan: Number.isNaN(this.pan) ? 0 : this.pan, fans: this.fans.length };
+  get view(): { zoom: number; pan: number; fans: number; replays: number; replaying: boolean } {
+    return { zoom: this.zoom, pan: Number.isNaN(this.pan) ? 0 : this.pan, fans: this.fans.length, replays: this.replays, replaying: !!this.replay };
   }
 
   private p(px: number, py: number): { x: number; y: number; s: number } {
@@ -273,6 +281,7 @@ export class PitchRenderer {
 
   /** But de `side` : flash, tremblement, confettis aux couleurs du club, sa tribune saute. */
   goal(side: 0 | 1): void {
+    this.goalT = this.time;
     this.flash = 1;
     this.cheer = { side, t: 3 };
     if (this.reduced) return;
@@ -285,6 +294,33 @@ export class PitchRenderer {
       const sp = 80 + Math.random() * 220;
       this.bits.push({ x: q.x, y: q.y - 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1.6 + Math.random() * 0.6, color: [c1, c2, '#f0c75a', '#fbf7ee'][i % 4] as string, rot: Math.random() * 6 });
     }
+  }
+
+  /** Lance le ralenti du dernier but ; faux s'il n'y a pas assez d'images. */
+  replayGoal(): boolean {
+    const frames = pickFrames(this.recorder.history, this.goalT);
+    if (frames.length < 5) return false;
+    this.replay = { frames, t: 0, dur: replayDuration(), saved: this.snap() };
+    this.replays++;
+    this.bits = [];
+    return true;
+  }
+
+  /** Passe le ralenti en cours. */
+  skipReplay(): void {
+    if (!this.replay) return;
+    this.apply(this.replay.saved);
+    this.replay = null;
+    this.onReplayEnd?.();
+  }
+
+  private snap(): Snap {
+    return { t: this.time, bx: this.ball.x, by: this.ball.y, bz: this.ball.z, dots: [...this.dots].map(([k, d]) => [k, d.x, d.y]) };
+  }
+
+  private apply(s: Snap): void {
+    this.ball = { x: s.bx, y: s.by, z: s.bz };
+    for (const [k, x, y] of s.dots) this.dots.set(k, { x, y, tx: x, ty: y });
   }
 
   /** Met à jour les cibles des joueurs selon la position du ballon. */
@@ -324,64 +360,38 @@ export class PitchRenderer {
     });
   }
 
-  private figure(x: number, y: number, s: number, shirt: string, shorts: string, skin: string, num: number | undefined, bob: number, highlight: boolean): void {
-    const { ctx } = this;
-    const H = this.w * 0.05 * s;
-    const top = y - H + bob;
-    ctx.fillStyle = 'rgba(0,0,0,0.32)';
-    ctx.beginPath();
-    ctx.ellipse(x, y, H * 0.28, H * 0.09, 0, 0, Math.PI * 2);
-    ctx.fill();
-    if (highlight) {
-      ctx.strokeStyle = 'rgba(240,199,90,0.9)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(x, y, H * 0.36, H * 0.13, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    // Jambes, short, maillot, tête.
-    ctx.fillStyle = skin;
-    ctx.fillRect(x - H * 0.13, top + H * 0.68, H * 0.09, H * 0.3 - bob);
-    ctx.fillRect(x + H * 0.04, top + H * 0.68, H * 0.09, H * 0.3 - bob);
-    ctx.fillStyle = shorts;
-    ctx.fillRect(x - H * 0.16, top + H * 0.56, H * 0.32, H * 0.16);
-    ctx.fillStyle = shirt;
-    ctx.beginPath();
-    ctx.roundRect(x - H * 0.2, top + H * 0.22, H * 0.4, H * 0.38, H * 0.08);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.45)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.arc(x, top + H * 0.12, H * 0.12, 0, Math.PI * 2);
-    ctx.fill();
-    if (num && H >= 15) {
-      ctx.fillStyle = textOn(shirt);
-      ctx.font = `${Math.round(H * 0.26)}px Anton, Impact, sans-serif`;
-      ctx.fillText(String(num), x, top + H * 0.42);
-    }
-  }
+
 
   draw(): void {
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0.016;
     this.last = now;
     this.time += dt;
-    const { ctx, w, hgt, dpr, zoom } = this;
+    const { ctx, w, hgt, dpr } = this;
     this.bg ??= this.drawBackground();
-    this.targets();
-    if (this.shotAnim) {
-      this.shotAnim.k += dt / 0.55;
-      if (this.shotAnim.k >= 1) this.shotAnim = null;
+    const rp = this.replay;
+    if (rp) {
+      rp.t += dt;
+      const cur = sampleAt(rp.frames, rp.t / rp.dur);
+      if (cur) this.apply(cur);
+      if (rp.t >= rp.dur) this.skipReplay();
+    } else {
+      this.targets();
+      if (this.shotAnim) {
+        this.shotAnim.k += dt / 0.55;
+        if (this.shotAnim.k >= 1) this.shotAnim = null;
+      }
+      this.recorder.push(this.snap());
     }
+    // Pendant le ralenti, la caméra se rapproche de l'action.
+    const zoom = rp ? this.zoom * 1.35 : this.zoom;
 
     // Caméra : suit le ballon à l'horizontale, cadre le terrain à la verticale.
     const bp = this.p(this.ball.x, this.ball.y);
     const target = camPan(zoom, bp.x, w);
     this.pan = Number.isNaN(this.pan) ? target : this.pan + (target - this.pan) * Math.min(1, dt * 2.5);
     const midY = hgt * (this.frame.top + this.frame.bottom) / 2;
-    const oy = Math.min(0, Math.max(hgt - hgt * zoom, hgt * 0.64 - midY * zoom));
+    const oy = Math.min(0, Math.max(hgt - hgt * zoom, rp ? hgt * 0.5 - bp.y * zoom : hgt * 0.64 - midY * zoom));
     const sh = this.shake * 7;
     const sx = sh ? (Math.random() - 0.5) * sh : 0;
     const sy = sh ? (Math.random() - 0.5) * sh : 0;
@@ -422,7 +432,8 @@ export class PitchRenderer {
       const player = this.sim.sides[side].lineup[idx];
       const skin = SKINS[(player?.id ?? idx) % SKINS.length] as string;
       const near = Math.hypot(d.x - this.ball.x, (d.y - this.ball.y) * 0.6) < 0.05;
-      this.figure(q.x, q.y, q.s, idx === 0 ? '#e9d36b' : c1, idx === 0 ? '#1b2430' : c2, skin, player?.numero, bob, near);
+      const shirt = idx === 0 ? '#e9d36b' : c1;
+      drawFigure(ctx, q.x, q.y, H, shirt, idx === 0 ? '#1b2430' : c2, skin, player?.numero, bob, near, textOn(shirt));
     }
 
     // Ballon (ombre au sol, puis le ballon en l'air pendant un tir).
@@ -432,6 +443,12 @@ export class PitchRenderer {
     ctx.beginPath();
     ctx.ellipse(bp.x, bp.y, r, r * 0.4, 0, 0, Math.PI * 2);
     ctx.fill();
+    if (rp) {
+      const k = rp.t / rp.dur;
+      const pts = rp.frames.filter((f) => f.t <= (sampleAt(rp.frames, k)?.t ?? 0)).slice(-14)
+        .map((f) => { const q = this.p(f.bx, f.by); return { x: q.x, y: q.y - r - f.bz * w * 0.06 * q.s }; });
+      drawTrail(ctx, pts, r);
+    }
     ctx.fillStyle = '#fffdf5';
     ctx.strokeStyle = '#1b2430';
     ctx.lineWidth = 1;
@@ -462,6 +479,7 @@ export class PitchRenderer {
     v.addColorStop(1, 'rgba(0,0,0,0.35)');
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, w, hgt);
+    if (rp) drawReplayOverlay(ctx, w, hgt, Math.min(1, rp.t / rp.dur), this.time);
     if (this.flash > 0) {
       ctx.fillStyle = `rgba(255,236,170,${this.flash * 0.4})`;
       ctx.fillRect(0, 0, w, hgt);
