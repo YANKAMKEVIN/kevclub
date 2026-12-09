@@ -73,6 +73,10 @@ test('parcours complet : carrière, mercato, tactique, match en direct, saison e
   await page.getByTestId('panneau-changements').locator('[data-in]').first().click();
   await page.getByText('Reprendre le match').click();
   await page.getByTestId('fin-match').click();
+  // Feuille de match : homme du match noté, statistiques en barres, aucun toast par-dessus le verdict.
+  await expect(page.getByTestId('homme-du-match')).toBeVisible();
+  expect(Number(await page.getByTestId('note-homme').textContent())).toBeGreaterThanOrEqual(3);
+  await expect(page.getByTestId('feuille').locator('.feuille__stat')).toHaveCount(3);
   await page.getByTestId('terminer').click();
   await expect(page.getByTestId('resultats-journee')).toBeVisible();
   await closeSheet(page);

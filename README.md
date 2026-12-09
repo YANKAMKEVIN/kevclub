@@ -39,6 +39,16 @@ L'interface est imprimée comme la une d'un quotidien sportif (`src/ui/journal.c
 
 Comme à la télé, quand ton club marque, l'action repasse au ralenti juste après la célébration : caméra plus serrée qui suit le ballon, bandes noires, badge « RALENTI » qui clignote, trace dorée du ballon et barre de lecture. Le rendu garde en mémoire les dernières secondes (ballon et 22 joueurs). Un toucher sur le terrain passe le ralenti. Il ne s'affiche pas pour les buts adverses, en vitesse ×4, avec les mouvements réduits ni quand on saute à la fin du match. Choix et lecture testés dans `tests/replay.test.ts`, parcours vérifié en e2e.
 
+## La feuille de match (version 1.7)
+
+À la fin d'un match en direct, le verdict s'enrichit d'une vraie feuille de match :
+
+- **homme du match** : la meilleure note des deux équipes (sur 10), avec son poste, son club et ce qui la lui a valu (but, doublé, passes décisives, arrêts) ;
+- **les buts** : minute, buteur et passeur, du côté de l'équipe qui a marqué ;
+- **statistiques** : possession, tirs et tirs cadrés en barres aux couleurs des deux clubs.
+
+Quand on saute à la fin du match, l'expulsion ne s'affiche plus par-dessus le verdict (elle reste dans le fil). Règles testées dans `tests/feuille.test.ts`.
+
 ## Appli Android
 
 L'APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevclub/releases/latest/download/kevclub.apk> (l'ouvrir, puis autoriser l'installation).
