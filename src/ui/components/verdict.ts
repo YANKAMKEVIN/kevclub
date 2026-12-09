@@ -79,7 +79,7 @@ export function enFile<T extends HTMLElement>(el: T, rang: number): T {
 }
 
 /** La carte. `affiche` rappelle la compétition ; `suite` (bouton pour continuer) entre en dernier, après la prochaine étape. */
-export function carteVerdict(v: Verdict, affiche: string, suite?: HTMLElement): HTMLElement {
+export function carteVerdict(v: Verdict, affiche: string, suite?: HTMLElement, feuille?: HTMLElement): HTMLElement {
   let i = 0;
   const lignes: HTMLElement[] = [
     enFile(h('p', { class: 'verdict-card__issue' }, h('span', { class: 'verdict-card__signe', 'aria-hidden': 'true' }, SIGNE[v.issue]), affiche), i++),
@@ -87,6 +87,8 @@ export function carteVerdict(v: Verdict, affiche: string, suite?: HTMLElement): 
     enFile(h('p', { class: 'verdict-card__phrase', 'data-testid': 'verdict-phrase' }, v.phrase), i++),
   ];
   if (v.raison) lignes.push(enFile(h('p', { class: 'verdict-card__raison', 'data-testid': 'verdict-raison' }, v.raison), i++));
+  if (feuille) for (const bloc of [...feuille.children] as HTMLElement[]) enFile(bloc, i++);
+  if (feuille) lignes.push(feuille);
   lignes.push(enFile(h('p', { class: 'verdict-card__suite', 'data-testid': 'verdict-suite' }, h('span', { 'aria-hidden': 'true' }, '▸ '), v.suite), i++));
   if (suite) lignes.push(enFile(suite, i++));
   return h('section', { class: `verdict-card verdict-card--${v.issue}`, 'data-testid': 'verdict', 'data-issue': v.issue, 'aria-live': 'polite' }, ...lignes);

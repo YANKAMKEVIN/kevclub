@@ -100,3 +100,32 @@ button.chip { min-height: 44px; min-width: 48px; }
 /* Ralenti du but (1.6) : le badge DIRECT s'efface, le canvas affiche « RALENTI ». */
 .pitch-wrap.is-replay .pitch-live { opacity: 0; transition: opacity .2s; }
 .pitch-wrap.is-replay { cursor: pointer; }
+
+/* Feuille de match sous le verdict : homme du match, buts, statistiques. */
+.feuille { display: grid; gap: 0.6rem; margin: 0.4rem 0 0.2rem; text-align: left; }
+.feuille__homme { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.7rem; padding: 18px 12px 10px; border-radius: 12px; background: linear-gradient(120deg, var(--c1) 0 6px, #1b2430 6px); color: var(--chalk, #f4efe2); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25); }
+.feuille__homme.est-nous { background: linear-gradient(120deg, var(--c1) 0 6px, #1b2430 6px 60%, color-mix(in srgb, var(--c1) 35%, #1b2430)); }
+.feuille__ruban { position: absolute; top: -10px; left: 12px; padding: 2px 10px; border-radius: 6px; background: var(--gold-2); color: #24190a; font-family: var(--cond); font-weight: 800; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
+.feuille__qui { display: grid; min-width: 0; }
+.feuille__qui strong { font-family: var(--display); font-weight: 400; font-size: 1.35rem; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feuille__qui small { font-size: 0.8rem; opacity: 0.8; }
+.feuille__qui em { font-style: normal; font-weight: 700; font-size: 0.85rem; color: var(--gold-2); }
+.feuille__note { display: grid; place-items: center; min-width: 58px; height: 54px; border-radius: 12px; background: var(--gold-2); color: #24190a; font-family: var(--display); font-size: 1.9rem; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2); }
+.feuille__buts { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.feuille__buts li { display: flex; gap: 0.45em; align-items: baseline; font-weight: 600; font-size: 0.95rem; }
+.feuille__buts li.est-ext { flex-direction: row-reverse; text-align: right; }
+.feuille__buts small { font-weight: 400; opacity: 0.7; }
+.feuille__minute { font-family: var(--cond); font-weight: 800; min-width: 2.4em; color: var(--ink-soft); }
+.feuille__stats { display: grid; gap: 6px; }
+.feuille__stat { display: grid; grid-template-columns: 3.2em 1fr 3.2em; grid-template-rows: auto auto; align-items: center; column-gap: 8px; }
+.feuille__stat b { font-family: var(--cond); font-weight: 800; font-size: 1rem; }
+.feuille__stat b:last-of-type { text-align: right; }
+.feuille__stat small { grid-column: 2; grid-row: 1; text-align: center; font-family: var(--cond); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+.feuille__stat > b:first-child { grid-row: 1 / span 2; }
+.feuille__stat > b:nth-of-type(2) { grid-column: 3; grid-row: 1 / span 2; }
+.feuille__barre { grid-column: 2; grid-row: 2; display: flex; gap: 3px; height: 10px; }
+.feuille__barre i { display: block; height: 100%; border-radius: 5px; border: 1px solid rgba(27, 36, 48, 0.35); transform-origin: left; animation: feuille-barre 0.7s 0.2s cubic-bezier(0.2, 1, 0.3, 1) both; }
+.feuille__dom { background: var(--dom); }
+.feuille__ext { background: var(--ext); transform-origin: right !important; }
+@keyframes feuille-barre { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .feuille__barre i { animation: none; } }

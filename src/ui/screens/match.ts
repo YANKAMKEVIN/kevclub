@@ -8,6 +8,7 @@ import { roar, whistle } from '../audio';
 import { crest } from '../components/crest';
 import { closeSheet, openSheet, toast } from '../components/overlay';
 import { afficheMatch, carteVerdict, verdictDuDirect } from '../components/verdict';
+import { feuilleDeMatch } from '../components/feuille';
 import { bar, posTag, segmented } from '../components/widgets';
 import { h } from '../dom';
 import { store } from '../store';
@@ -104,7 +105,8 @@ export function matchScreen(): HTMLElement {
       celebration = window.setTimeout(() => { banner.className = 'goal-banner'; }, 2300);
     } else if (e.type === 'mi-temps' || e.type === 'coup-envoi') whistle(false);
     else if (e.type === 'fin') whistle(true);
-    else if (e.type === 'rouge') toast(e.texte, 'mauvais');
+    // Fin de match sautée : pas de toast d'expulsion par-dessus le verdict (il reste dans le fil).
+    else if (e.type === 'rouge' && !bulk) toast(e.texte, 'mauvais');
   };
 
   const refreshHud = (): void => {
@@ -133,7 +135,7 @@ export function matchScreen(): HTMLElement {
       // le verdict arrive en file ; le bouton pour continuer entre en dernier, mais reste touchable tout de suite
       const ancre = document.createComment('verdict');
       doneBtn.replaceWith(ancre);
-      ancre.replaceWith(carteVerdict(verdictDuDirect(g, f, sim), afficheMatch(f), doneBtn));
+      ancre.replaceWith(carteVerdict(verdictDuDirect(g, f, sim), afficheMatch(f), doneBtn, feuilleDeMatch(g, f, sim)));
     }
   };
 
