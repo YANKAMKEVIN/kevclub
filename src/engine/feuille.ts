@@ -80,3 +80,58 @@ export function part(dom: number, ext: number): number {
   const t = Math.max(0, dom) + Math.max(0, ext);
   return t > 0 ? Math.round((Math.max(0, dom) / t) * 100) : 50;
 }
+
+/** Palier d'une note : porté par un symbole et une couleur, jamais par la couleur seule. */
+export type Palier = 'top' | 'bon' | 'moyen' | 'rate';
+
+export function palier(note: number): Palier {
+  if (note >= 7.3) return 'top';
+  if (note >= 6.4) return 'bon';
+  if (note >= 5.8) return 'moyen';
+  return 'rate';
+}
+
+export const SYMBOLE: Readonly<Record<Palier, string>> = { top: '★', bon: '▲', moyen: '●', rate: '▼' };
+export const LIBELLE_PALIER: Readonly<Record<Palier, string>> = { top: 'Grand match', bon: 'Bon match', moyen: 'Correct', rate: 'Match raté' };
+
+export interface NoteJoueur {
+  pid: number;
+  /** Note sur 10, arrondie au dixième. */
+  note: number;
+  palier: Palier;
+  buts: number;
+  passes: number;
+  /** Entré en cours de match. */
+  remplacant: boolean;
+  /** Meilleure note de l'équipe. */
+  meilleur: boolean;
+}
+
+/**
+ * Les notes d'une équipe, dans l'ordre d'entrée en jeu : titulaires du gardien à l'attaque, puis remplaçants
+ * (reconnus aux événements « remplacement » de leur équipe).
+ */
+export function notesEquipe(cote: CoteNotes, events: readonly MatchEvent[], side: 0 | 1): NoteJoueur[] {
+  const entres = new Set<number>();
+  for (const e of events) if (e.type === 'remplacement' && e.side === side && e.pid !== undefined) entres.add(e.pid);
+  const buts = butsPar(events);
+  const passes = new Map<number, number>();
+  for (const e of events) if (e.type === 'but' && e.side === side && e.pid2 !== undefined) passes.set(e.pid2, (passes.get(e.pid2) ?? 0) + 1);
+  const liste: NoteJoueur[] = [...cote.played].map((pid) => {
+    const note = Math.round((cote.rating.get(pid) ?? 6) * 10) / 10;
+    return { pid, note, palier: palier(note), buts: buts.get(pid) ?? 0, passes: passes.get(pid) ?? 0, remplacant: entres.has(pid), meilleur: false };
+  });
+  const titu = liste.filter((n) => !n.remplacant);
+  const remp = liste.filter((n) => n.remplacant);
+  const ordre = [...titu, ...remp];
+  const max = Math.max(...ordre.map((n) => n.note));
+  const top = ordre.find((n) => n.note === max);
+  if (top) top.meilleur = true;
+  return ordre;
+}
+
+/** Moyenne de l'équipe, arrondie au dixième (0 si personne n'a joué). */
+export function moyenneEquipe(notes: readonly NoteJoueur[]): number {
+  if (notes.length === 0) return 0;
+  return Math.round((notes.reduce((s, n) => s + n.note, 0) / notes.length) * 10) / 10;
+}
