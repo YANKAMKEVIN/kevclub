@@ -77,6 +77,12 @@ test('parcours complet : carrière, mercato, tactique, match en direct, saison e
   await expect(page.getByTestId('homme-du-match')).toBeVisible();
   expect(Number(await page.getByTestId('note-homme').textContent())).toBeGreaterThanOrEqual(3);
   await expect(page.getByTestId('feuille').locator('.feuille__stat')).toHaveCount(3);
+  // Nos notes : une pastille par joueur entré en jeu, chacune avec son symbole de palier.
+  const pastilles = page.getByTestId('nos-notes').locator('[data-palier]');
+  expect(await pastilles.count()).toBeGreaterThanOrEqual(11);
+  await expect(page.getByTestId('nos-notes').locator('.est-meilleur')).toHaveCount(1);
+  await expect(page.getByTestId('moyenne')).toHaveText(/Moyenne \d+\.\d/);
+  expect(await pastilles.first().locator('b i').textContent()).toMatch(/[★▲●▼]/);
   await page.getByTestId('terminer').click();
   await expect(page.getByTestId('resultats-journee')).toBeVisible();
   await closeSheet(page);

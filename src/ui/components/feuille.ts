@@ -1,7 +1,7 @@
 /** Feuille de match sous le verdict : homme du match, buts, statistiques en barres aux couleurs des clubs. */
 import type { Fixture, GameState, Player } from '../../core/types';
 import { clubById } from '../../engine/game';
-import { butsDuMatch, hommeDuMatch, part, raisonNote } from '../../engine/feuille';
+import { butsDuMatch, hommeDuMatch, LIBELLE_PALIER, moyenneEquipe, notesEquipe, part, raisonNote, SYMBOLE } from '../../engine/feuille';
 import type { MatchSim } from '../../engine/match';
 import { shortName } from '../../engine/players';
 import { h } from '../dom';
@@ -20,6 +20,34 @@ function barre(libelle: string, dom: number, ext: number, texteDom: string, text
       h('i', { class: 'feuille__ext', style: `width:${100 - p}%` })),
     h('b', null, texteExt),
     h('small', null, libelle));
+}
+
+/** Les notes de notre équipe : une pastille par joueur, palier lisible par symbole et couleur. */
+function nosNotes(g: GameState, f: Fixture, sim: MatchSim): HTMLElement | null {
+  const side: 0 | 1 = f.away === g.clubId ? 1 : 0;
+  const notes = notesEquipe(sim.sides[side], sim.events, side);
+  if (notes.length === 0) return null;
+  const club = clubById(g, side === 0 ? f.home : f.away);
+  // Deux joueurs du même nom : on ajoute l'initiale du prénom pour les distinguer.
+  const noms = notes.map((n) => joueur(sim, side, n.pid)?.nom ?? '?');
+  const nom = (p: Player | undefined, i: number): string => (!p ? '?' : noms.filter((x) => x === noms[i]).length > 1 ? shortName(p) : p.nom);
+  return h('section', { class: 'feuille__notes', 'data-testid': 'nos-notes', style: `--c1:${club.couleurs[0]}` },
+    h('header', null,
+      h('span', null, 'Nos notes'),
+      h('span', { class: 'feuille__moyenne', 'data-testid': 'moyenne' }, `Moyenne ${moyenneEquipe(notes).toFixed(1)}`)),
+    h('ol', null, ...notes.map((n, i) => {
+      const p = joueur(sim, side, n.pid);
+      const faits = '⚽'.repeat(Math.min(3, n.buts)) + '👟'.repeat(Math.min(3, n.passes));
+      return h('li', {
+        class: `feuille__pastille est-${n.palier}${n.meilleur ? ' est-meilleur' : ''}`,
+        style: `--i:${i}`,
+        'data-palier': n.palier,
+        'aria-label': `${p ? shortName(p) : 'Joueur'} : ${n.note.toFixed(1)}, ${LIBELLE_PALIER[n.palier]}${n.remplacant ? ', entré en jeu' : ''}`,
+      },
+        h('span', { class: 'feuille__poste', 'aria-hidden': 'true' }, p ? p.position : ''),
+        h('span', { class: 'feuille__nom', 'aria-hidden': 'true' }, nom(p, i), n.remplacant ? h('small', null, ' ⇄') : '', faits ? h('small', null, ` ${faits}`) : ''),
+        h('b', { 'aria-hidden': 'true' }, h('i', null, SYMBOLE[n.palier]), n.note.toFixed(1)));
+    })));
 }
 
 export function feuilleDeMatch(g: GameState, f: Fixture, sim: MatchSim): HTMLElement {
@@ -60,6 +88,9 @@ export function feuilleDeMatch(g: GameState, f: Fixture, sim: MatchSim): HTMLEle
     barre('Possession', hs.possession, as.possession, `${part(hs.possession, as.possession)} %`, `${100 - part(hs.possession, as.possession)} %`),
     barre('Tirs', hs.shots, as.shots, String(hs.shots), String(as.shots)),
     barre('Cadrés', hs.onTarget, as.onTarget, String(hs.onTarget), String(as.onTarget))));
+
+  const notes = nosNotes(g, f, sim);
+  if (notes) blocs.push(notes);
 
   return h('div', { class: 'feuille', 'data-testid': 'feuille' }, ...blocs);
 }

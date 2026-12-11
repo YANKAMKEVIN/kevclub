@@ -128,4 +128,21 @@ button.chip { min-height: 44px; min-width: 48px; }
 .feuille__dom { background: var(--dom); }
 .feuille__ext { background: var(--ext); transform-origin: right !important; }
 @keyframes feuille-barre { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@media (prefers-reduced-motion: reduce) { .feuille__barre i { animation: none; } }
+/* Nos notes : pastilles en file, palier lu par symbole (★ ▲ ● ▼) et couleur, texte foncé sur fond clair. */
+.feuille__notes { display: grid; gap: 6px; padding-top: 4px; border-top: 2px solid rgba(27, 36, 48, 0.25); }
+.feuille__notes header { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--cond); font-weight: 800; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+.feuille__moyenne { padding: 1px 8px; border-radius: 6px; background: var(--ink); color: var(--chalk); letter-spacing: 0.06em; }
+.feuille__notes ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+.feuille__pastille { display: grid; grid-template-columns: 2.2em 1fr auto; align-items: center; gap: 4px; min-height: 30px; padding: 2px 3px 2px 6px; border-radius: 8px; background: rgba(255, 255, 255, 0.55); border-left: 4px solid var(--c1); font-size: 0.85rem; animation: feuille-pastille 0.36s calc(0.6s + var(--i) * 60ms) cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.feuille__pastille.est-meilleur { background: #fff6d6; box-shadow: 0 0 0 2px var(--gold-2); }
+.feuille__poste { font-family: var(--cond); font-weight: 800; font-size: 0.68rem; letter-spacing: 0.08em; color: var(--ink-soft); }
+.feuille__nom { min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feuille__nom small { font-weight: 400; }
+.feuille__pastille b { display: inline-flex; align-items: center; gap: 3px; min-width: 3.4em; justify-content: center; padding: 2px 5px; border-radius: 6px; font-family: var(--cond); font-weight: 800; font-size: 0.95rem; }
+.feuille__pastille b i { font-style: normal; font-size: 0.7rem; }
+.feuille__pastille.est-top b { background: var(--gold-2); color: #24190a; }
+.feuille__pastille.est-bon b { background: #bfe6c9; color: #123d25; }
+.feuille__pastille.est-moyen b { background: #e2dccd; color: #2c2f35; }
+.feuille__pastille.est-rate b { background: #f6c6bb; color: #6b130b; }
+@keyframes feuille-pastille { from { opacity: 0; transform: translateY(6px) scale(0.92); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .feuille__barre i, .feuille__pastille { animation: none; } }
